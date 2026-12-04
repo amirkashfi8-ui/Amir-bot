@@ -269,6 +269,23 @@ function respond(raw){
  if(/ممنون|مرسی/.test(x))
   return "قربونت! من همیشه آماده یادگیری‌ام.";
 
+if(/به چه چیزهایی علاقه دارم|علاقه‌های من چیه|من به چی علاقه دارم/.test(x)){
+ const interests=memories.filter(m=>m.key==="interest");
+
+ if(interests.length){
+  return "این علاقه‌ها رو ازت یاد گرفتم:\n"+
+  interests.map(m=>Array.isArray(m.values)?m.values.join("، "):m.value).join("\n");
+ }
+
+ return "هنوز علاقه‌هات رو بهم نگفتی. دوست دارم بیشتر بشناسمت ❤️";
+}
+
+if(/علاقه دارم به|من عاشق|من دوست دارم/.test(t)){
+ addMemory("interest",t);
+ return "این علاقه‌ات رو به خاطر سپردم ❤️";
+}
+ 
+ 
  return "جالبه! بیشتر برام توضیح بده تا بهتر متوجه بشم. 🤔";
 }
 
