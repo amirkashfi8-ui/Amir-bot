@@ -298,6 +298,31 @@ if(/علاقه دارم به|من عاشق|من دوست دارم/.test(t)){
  return "این علاقه‌ات رو به خاطر سپردم ❤️";
 }
  
+
+if(/از من چی میدونی|درباره من چی میدونی|چه چیزهایی از من میدونی/.test(x)){
+ const labels={
+  name:"اسم",
+  job:"شغل",
+  interest:"علاقه‌ها",
+  note:"یادداشت‌ها"
+ };
+
+ const lines=memories.map(m=>{
+  const values=Array.isArray(m.values)
+   ? m.values
+   : (m.value ? [m.value] : []);
+
+  if(!values.length)return "";
+
+  return (labels[m.key]||m.key)+": "+values.join("، ");
+ }).filter(Boolean);
+
+ if(lines.length){
+  return "این چیزها رو درباره‌ات یاد گرفتم ❤️\n"+lines.join("\n");
+ }
+
+ return "هنوز اطلاعات زیادی درباره‌ات یاد نگرفتم.";
+ }
  
  return "جالبه! بیشتر برام توضیح بده تا بهتر متوجه بشم. 🤔";
 }
