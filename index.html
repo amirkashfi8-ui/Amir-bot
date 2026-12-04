@@ -123,14 +123,46 @@ function save(){
  }
 }
 
+
 function addMemory(key,value){
  value=value.trim();
  if(!value)return;
- let old=memories.findIndex(m=>m.key===key);
- if(old>=0)memories[old].value=value;
- else memories.push({key,value});
+
+ // هر کلید می‌تواند چند خاطره داشته باشد
+ let existing=memories.find(m=>m.key===key);
+
+ if(existing){
+  if(Array.isArray(existing.values)){
+   if(!existing.values.includes(value)){
+    existing.values.push(value);
+   }
+  }else{
+   let oldValue=existing.value;
+   existing.values=[oldValue,value].filter(Boolean);
+   delete existing.value;
+  }
+ }else{
+  memories.push({
+   key:key,
+   values:[value],
+   createdAt:new Date().toISOString()
+  });
+ }
+
  save();
 }
+
+function getMemory(key){
+ let m=memories.find(m=>m.key===key);
+ if(!m)return null;
+
+ if(Array.isArray(m.values)){
+  return m.values.join("، ");
+ }
+
+ return m.value||null;
+}
+
 
 function getMemory(key){
  let m=memories.find(m=>m.key===key);
