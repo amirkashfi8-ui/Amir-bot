@@ -162,40 +162,46 @@ function userSay(text){
  box.scrollTop=box.scrollHeight;
 }
 
+
 function respond(raw){
  const t=raw.trim();
- const x=t.replace(/[؟?!،,.]/g," ");
+ const x=t.replace(/[؟?!،,.]/g," ").trim();
 
- if(/اسم من|منو صدا کن|نام من/.test(x)){
-  let v=t.split(/اسم من|منو صدا کن|نام من/).pop().trim();
-  if(v){addMemory("name",v);return "خوشبختم "+v+"! اسمت رو به خاطر سپردم ❤️";}
+ // اول سؤال درباره اطلاعات ذخیره‌شده را بررسی کن
+ if(/اسمم چیه|اسم من چیه|اسم من چی بود|نام من چیه/.test(x)){
+  return getMemory("name")
+   ? "اسم تو "+getMemory("name")+" هست 😊"
+   : "هنوز اسمت رو بهم نگفتی.";
  }
 
- if(/شغل من|کار من/.test(x)){
-  let v=t.split(/شغل من|کار من/).pop().trim();
-  if(v){addMemory("job",v);return "شغلت رو یادداشت کردم. "+v+"؛ جالبه!";}
+ if(/شغلم چیه|کارم چیه|شغل من چیه|کار من چی بود/.test(x)){
+  return getMemory("job")
+   ? "شغلت رو این‌طور یادمه: "+getMemory("job")
+   : "هنوز شغلت رو نمی‌دونم.";
  }
 
- if(/عاشق|علاقه دارم به|دوست دارم/.test(x) && /یادت|بدون|علاقه/.test(x)){
-  addMemory("interest",t);
-  return "این علاقه‌ات رو به خاطر سپردم ❤️";
+ // فقط وقتی واقعاً اطلاعات جدید داده شده ذخیره کن
+ let nameMatch=t.match(/^(?:اسم من|نام من)\s+(.+)$/);
+ if(nameMatch && !/چیه|چی بود|کیه/.test(nameMatch[1])){
+  let v=nameMatch[1].trim().replace(/\s+(است|هست)$/,"");
+  if(v){
+   addMemory("name",v);
+   return "خوشبختم "+v+"! اسمت رو به خاطر سپردم ❤️";
+  }
+ }
+
+ let jobMatch=t.match(/^(?:شغل من|کار من)\s+(.+)$/);
+ if(jobMatch && !/چیه|چی بود/.test(jobMatch[1])){
+  let v=jobMatch[1].trim().replace(/\s+(است|هست)$/,"");
+  if(v){
+   addMemory("job",v);
+   return "شغلت رو یادداشت کردم: "+v;
+  }
  }
 
  if(/یادت باشه|به خاطر بسپار|فراموش نکن/.test(x)){
   addMemory("note",t);
-  return "حتماً! این موضوع رو در حافظه‌ام ثبت کردم.";
- }
-
- if(/اسمم چیه|اسم من چی بود/.test(x)){
-  return getMemory("name")?
-  "اسم تو "+getMemory("name")+" هست 😊":
-  "هنوز اسمت رو بهم نگفتی.";
- }
-
- if(/شغلم چیه|کارم چی بود/.test(x)){
-  return getMemory("job")?
-  "شغلت رو این‌طور یادمه: "+getMemory("job"):
-  "هنوز شغلت رو نمی‌دونم.";
+  return "حتماً! این موضوع رو به خاطر سپردم.";
  }
 
  if(/سلام|درود|چطوری/.test(x))
@@ -207,11 +213,17 @@ function respond(raw){
  if(/اسمت چیه|تو کی هستی/.test(x))
   return "من AMIR BOT هستم؛ یک ربات کوچولو با حافظه و شخصیت در حال رشد!";
 
- if(/خواب|بخواب/.test(x))
-  {sleeping=true;updateFace();return "چشم... می‌رم استراحت کنم 🌙";}
+ if(/خواب|بخواب/.test(x)){
+  sleeping=true;
+  updateFace();
+  return "چشم... می‌رم استراحت کنم 🌙";
+ }
 
- if(/بیدار شو/.test(x))
-  {sleeping=false;updateFace();return "بیدارم! آماده‌ام 🤖";}
+ if(/بیدار شو/.test(x)){
+  sleeping=false;
+  updateFace();
+  return "بیدارم! آماده‌ام 🤖";
+ }
 
  if(/خداحافظ|فعلا/.test(x))
   return "فعلاً رفیق! منتظر برگشتنت می‌مونم.";
@@ -219,14 +231,15 @@ function respond(raw){
  if(/دوستت دارم/.test(x))
   return "منم از هم‌صحبتی باهات خوشم میاد ❤️";
 
- if(/چه چیزی یادت/.test(x)||/چی یادت/.test(x))
-  return "می‌تونم اطلاعاتی مثل اسم، شغل و یادداشت‌هایی که بهم می‌گی ذخیره کنم. دکمه خاطرات رو بزن.";
+ if(/چه چیزی یادت|چی یادت/.test(x))
+  return "می‌تونم اطلاعاتی مثل اسم، شغل و یادداشت‌هایی که بهم می‌گی ذخیره کنم.";
 
  if(/ممنون|مرسی/.test(x))
   return "قربونت! من همیشه آماده یادگیری‌ام.";
 
  return "جالبه! بیشتر برام توضیح بده تا بهتر متوجه بشم. 🤔";
 }
+
 
 function send(){
  const input=$("message");
