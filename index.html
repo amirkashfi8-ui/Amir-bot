@@ -193,8 +193,6 @@ function userSay(text){
  box.appendChild(div);
  box.scrollTop=box.scrollHeight;
 }
-
-
 function respond(raw){
  const t=raw.trim();
  const x=t.replace(/[؟?!،,.]/g," ").trim();
@@ -212,6 +210,21 @@ function respond(raw){
    : "هنوز شغلت رو نمی‌دونم.";
  }
 
+ 
+if(/علاقه دارم به|من عاشق|من دوست دارم/.test(t)){
+ addMemory("interest",t);
+ return "چه جالب! این علاقه‌ات رو به خاطر سپردم ❤️";
+}
+
+if(/به چه چیزهایی علاقه دارم|علاقه‌های من چیه|من به چی علاقه دارم/.test(t)){
+ const interests=memories.filter(m=>m.key==="interest");
+ if(interests.length){
+  return "این علاقه‌ها رو ازت یاد گرفتم:\n"+
+  interests.map(m=>Array.isArray(m.values)?m.values.join("، "):m.value).join("\n");
+ }
+ return "هنوز علاقه‌هات رو بهم نگفتی ❤️";
+}
+ 
  // فقط وقتی واقعاً اطلاعات جدید داده شده ذخیره کن
  let nameMatch=t.match(/^(?:اسم من|نام من)\s+(.+)$/);
  if(nameMatch && !/چیه|چی بود|کیه/.test(nameMatch[1])){
