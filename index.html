@@ -3,407 +3,563 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AMIR BOT</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AMIR BOT 5.0</title>
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;background:#07121b;color:#e8faff;
- font-family:Tahoma,Arial,sans-serif;
- display:flex;justify-content:center;min-height:100vh;
-}
-.app{
- width:100%;max-width:480px;padding:20px;
- display:flex;flex-direction:column;align-items:center;
-}
+body{margin:0;background:#07121b;color:#e8faff;font-family:Tahoma,Arial,sans-serif}
+.app{width:100%;max-width:520px;margin:auto;padding:16px;display:flex;flex-direction:column;align-items:center}
 h1{color:#00e5ff;letter-spacing:3px;margin:12px}
-.status{color:#78aab7;font-size:13px;margin-bottom:20px}
-.robot{
- width:220px;height:175px;border:3px solid #00cce8;
- border-radius:45% 45% 38% 38%;
- background:linear-gradient(145deg,#173b4c,#071c29);
- box-shadow:0 0 35px #00d9ff55,inset 0 0 25px #00d9ff22;
- display:flex;align-items:center;justify-content:center;
- gap:28px;position:relative;margin:15px 0 25px;
-}
-.eye{
- width:43px;height:57px;border-radius:50%;
- background:#00eaff;box-shadow:0 0 22px #00eaff;
- animation:blink 4s infinite;
-}
-@keyframes blink{
- 0%,45%,49%,100%{transform:scaleY(1)}
- 47%{transform:scaleY(.08)}
-}
-.mouth{
- position:absolute;bottom:28px;width:42px;height:9px;
- border-bottom:3px solid #00eaff;border-radius:50%;
-}
+.status{color:#78aab7;font-size:12px;margin:5px 0 15px;text-align:center}
+.robot{width:205px;height:165px;border:3px solid #00cce8;border-radius:45% 45% 38% 38%;background:linear-gradient(145deg,#173b4c,#071c29);box-shadow:0 0 35px #00d9ff55,inset 0 0 25px #00d9ff22;display:flex;align-items:center;justify-content:center;gap:25px;position:relative;margin:10px 0 20px}
+.eye{width:40px;height:54px;border-radius:50%;background:#00eaff;box-shadow:0 0 22px #00eaff;animation:blink 4s infinite}
+.mouth{position:absolute;bottom:25px;width:40px;height:9px;border-bottom:3px solid #00eaff;border-radius:50%}
+@keyframes blink{0%,45%,49%,100%{transform:scaleY(1)}47%{transform:scaleY(.08)}}
 .robot.sleep .eye{height:5px}
 .robot.sleep .mouth{width:25px}
-.chat{
- width:100%;height:300px;overflow-y:auto;
- background:#102431;border:1px solid #245064;
- border-radius:16px;padding:13px;margin-bottom:12px;
-}
-.msg{padding:10px 12px;border-radius:12px;margin:8px 0;
- line-height:1.8;font-size:14px;white-space:pre-wrap}
+.robot.happy{box-shadow:0 0 45px #00ff9977}
+.robot.angry{border-color:#ff5656;box-shadow:0 0 35px #ff333355}
+.robot.thinking{border-color:#d28aff}
+.chat{width:100%;height:330px;overflow-y:auto;background:#102431;border:1px solid #245064;border-radius:16px;padding:12px;margin-bottom:12px}
+.msg{padding:10px 12px;border-radius:12px;margin:8px 0;line-height:1.9;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
 .bot{background:#173d4d;text-align:right}
 .user{background:#075b68;text-align:right}
 .inputrow{display:flex;width:100%;gap:7px}
-input{
- min-width:0;flex:1;background:#102431;color:white;
- border:1px solid #00aeca;border-radius:12px;
- padding:13px;font-size:15px;outline:none;
-}
-button{
- background:#007f98;color:white;border:0;
- border-radius:11px;padding:12px 14px;
- font-size:14px;cursor:pointer;
-}
-button:active{transform:scale(.96)}
-.controls{display:flex;flex-wrap:wrap;gap:8px;
- justify-content:center;margin-top:12px}
+input,select{min-width:0;background:#102431;color:white;border:1px solid #00aeca;border-radius:12px;padding:12px;font-size:14px}
+#message{flex:1}
+button{background:#007f98;color:white;border:0;border-radius:11px;padding:11px 13px;font-size:13px;cursor:pointer}
+button:active{transform:scale(.97)}
+button:disabled{opacity:.5}
+.controls{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin-top:12px;width:100%}
 .controls button{background:#173c4c}
-.small{font-size:11px;color:#7195a2;margin-top:15px}
+.small{font-size:11px;color:#7195a2;margin-top:15px;text-align:center}
+.panel{display:none;width:100%;background:#102431;border:1px solid #245064;border-radius:15px;padding:13px;margin-top:12px}
+.panel.show{display:block}
+.memory-item{padding:9px;border-bottom:1px solid #34515d;font-size:13px;line-height:1.8}
+.memory-item button{padding:6px 9px;margin:3px}
+.panel input,.panel select{width:100%;margin:5px 0}
+.row{display:flex;gap:7px;margin:7px 0}
+.row>*{flex:1}
+#file{display:none}
 </style>
 </head>
 <body>
 <div class="app">
 <h1>AMIR BOT</h1>
-<div class="status" id="status">ربات آماده است</div>
+<div class="status" id="status">در حال آماده‌سازی مغز ربات...</div>
 
 <div class="robot" id="robot">
-<div class="eye"></div>
-<div class="eye"></div>
-<div class="mouth"></div>
+<div class="eye"></div><div class="eye"></div><div class="mouth"></div>
 </div>
 
 <div class="chat" id="chat">
-<div class="msg bot">سلام! من امیر بات هستم 🤖
-تازه وارد دنیای خودم شدم.
-دوست دارم بیشتر بشناسمت. اسمت چیه؟</div>
+<div class="msg bot">سلام رفیق! 🤖
+من AMIR BOT هستم؛ نسخه جدیدم!
+حالا یک مغز هوش مصنوعی دارم و می‌تونم طبیعی‌تر باهات گفت‌وگو کنم.
+دوست دارم بیشتر بشناسمت.</div>
 </div>
 
 <div class="inputrow">
 <input id="message" placeholder="با من حرف بزن..." autocomplete="off">
-<button onclick="send()">ارسال</button>
+<button id="sendBtn" onclick="send()">ارسال</button>
 </div>
 
 <div class="controls">
 <button onclick="listen()">🎤 صحبت</button>
 <button onclick="toggleSleep()">🌙 خواب / بیدار</button>
-<button onclick="speakEnabled=!speakEnabled">🔊 صدا</button>
-<button onclick="showMemory()">🧠 خاطرات</button>
-<button onclick="exportMemory()">💾 ذخیره فایل</button>
-<button onclick="document.getElementById('file').click()">📂 بازیابی</button>
-<button onclick="clearMemory()">پاک کردن حافظه</button>
+<button onclick="toggleVoice()">🔊 صدا</button>
+<button onclick="togglePanel()">🧠 مدیریت حافظه</button>
+<button onclick="startGame()">🎮 بازی</button>
+<button onclick="toggleMode()">🎭 تغییر شخصیت</button>
+<button onclick="exportMemory()">💾 پشتیبان</button>
+<button onclick="$('file').click()">📂 بازیابی</button>
 </div>
-<input type="file" id="file" accept=".json,application/json" hidden>
-<div class="small">AMIR BOT · نسخه 4.0 · حافظه محلی مرورگر</div>
+
+<div class="panel" id="memoryPanel">
+<h3>🧠 حافظه AMIR BOT</h3>
+<div id="memoryList"></div>
+<hr>
+<h4>افزودن خاطره جدید</h4>
+<input id="memKey" placeholder="موضوع؛ مثلاً اسم، شغل، دوست">
+<input id="memValue" placeholder="چیزی که باید به خاطر بسپارم">
+<button onclick="manualMemory()">ذخیره خاطره</button>
+<button onclick="exportMemory()">دانلود پشتیبان</button>
+<button onclick="clearMemory()">پاک کردن همه خاطرات</button>
+</div>
+
+<div class="small" id="footer">AMIR BOT 5.0 · هوش مصنوعی آنلاین · حافظه محلی</div>
+<input type="file" id="file" accept=".json,application/json">
 </div>
 
 <script>
 const $=id=>document.getElementById(id);
+
+const API_URL="https://weathered-hall-7c50.nova-d8511d.workers.dev";
+
 let memories=[];
+let history=[];
 let sleeping=false;
 let speakEnabled=true;
+let busy=false;
+let modeIndex=0;
+let game=null;
+let score=0;
 
-try{
- memories=JSON.parse(localStorage.getItem("amirbot_memory")||"[]");
- if(!Array.isArray(memories))memories=[];
-}catch(e){memories=[];}
+const modes=[
+"دوست صمیمی",
+"کارآگاه",
+"مافیایی",
+"کمدین",
+"نابغه",
+"خواب‌آلود"
+];
+
+function loadData(){
+ try{
+  memories=JSON.parse(localStorage.getItem("amirbot_memory")||"[]");
+  if(!Array.isArray(memories))memories=[];
+ }catch(e){memories=[];}
+
+ try{
+  history=JSON.parse(localStorage.getItem("amirbot_history")||"[]");
+  if(!Array.isArray(history))history=[];
+ }catch(e){history=[];}
+
+ renderHistory();
+}
 
 function save(){
  try{
- localStorage.setItem("amirbot_memory",JSON.stringify(memories));
- $("status").textContent="حافظه ذخیره شد · "+memories.length+" خاطره";
+  localStorage.setItem("amirbot_memory",JSON.stringify(memories));
+  localStorage.setItem("amirbot_history",JSON.stringify(history.slice(-60)));
+  $("status").textContent="حافظه ذخیره شد · "+memories.length+" موضوع";
  }catch(e){
- $("status").textContent="ذخیره مرورگر ممکن نیست؛ از خروجی فایل استفاده کن";
+  $("status").textContent="خطا در ذخیره حافظه مرورگر";
  }
 }
 
+function valuesOf(m){
+ if(Array.isArray(m.values))return m.values;
+ if(m.value)return [m.value];
+ return [];
+}
 
 function addMemory(key,value){
- value=value.trim();
- if(!value)return;
+ key=String(key||"").trim();
+ value=String(value||"").trim();
+ if(!key||!value)return;
 
- // هر کلید می‌تواند چند خاطره داشته باشد
- let existing=memories.find(m=>m.key===key);
+ let item=memories.find(m=>m.key===key);
 
- if(existing){
-  if(Array.isArray(existing.values)){
-   if(!existing.values.includes(value)){
-    existing.values.push(value);
-   }
-  }else{
-   let oldValue=existing.value;
-   existing.values=[oldValue,value].filter(Boolean);
-   delete existing.value;
+ if(item){
+  if(!Array.isArray(item.values)){
+   item.values=item.value?[item.value]:[];
+   delete item.value;
   }
+  if(!item.values.includes(value))item.values.push(value);
+  item.updatedAt=new Date().toISOString();
  }else{
   memories.push({
-   key:key,
+   key,
    values:[value],
    createdAt:new Date().toISOString()
   });
  }
-
  save();
 }
 
 function getMemory(key){
- let m=memories.find(m=>m.key===key);
- if(!m)return null;
-
- if(Array.isArray(m.values)){
-  return m.values.join("، ");
- }
-
- return m.value||null;
+ const item=memories.find(m=>m.key===key);
+ return item?valuesOf(item).join("، "):null;
 }
 
+function memoryContext(){
+ return memories.slice(-40).map(m=>{
+  return m.key+": "+valuesOf(m).join("، ");
+ }).join("\n").slice(0,3500);
+}
 
-function getMemory(key){
- let m=memories.find(m=>m.key===key);
- return m?m.value:null;
+function addMessage(role,text){
+ history.push({role,content:text});
+ history=history.slice(-60);
+ localStorage.setItem("amirbot_history",JSON.stringify(history));
+}
+
+function bubble(text,type){
+ const div=document.createElement("div");
+ div.className="msg "+type;
+ div.textContent=text;
+ $("chat").appendChild(div);
+ $("chat").scrollTop=$("chat").scrollHeight;
+}
+
+function renderHistory(){
+ const box=$("chat");
+ box.innerHTML="";
+ if(!history.length){
+  bubble("سلام! من AMIR BOT هستم 🤖","bot");
+  return;
+ }
+ history.slice(-30).forEach(m=>{
+  bubble(m.content,m.role==="user"?"user":"bot");
+ });
+}
+
+function setFace(face){
+ const robot=$("robot");
+ robot.classList.remove("sleep","happy","angry","thinking");
+ if(face)robot.classList.add(face);
 }
 
 function say(text){
- const box=$("chat");
- const div=document.createElement("div");
- div.className="msg bot";
- div.textContent=text;
- box.appendChild(div);
- box.scrollTop=box.scrollHeight;
- if(speakEnabled && !sleeping && "speechSynthesis" in window){
+ bubble(text,"bot");
+ addMessage("assistant",text);
+
+ if(speakEnabled&&!sleeping&&"speechSynthesis" in window){
   speechSynthesis.cancel();
-  let u=new SpeechSynthesisUtterance(text);
+  const u=new SpeechSynthesisUtterance(text);
   u.lang="fa-IR";
   u.rate=.95;
   speechSynthesis.speak(u);
  }
+ save();
 }
 
 function userSay(text){
- const box=$("chat");
- const div=document.createElement("div");
- div.className="msg user";
- div.textContent=text;
- box.appendChild(div);
- box.scrollTop=box.scrollHeight;
-}
-function respond(raw){
- const t=raw.trim();
- const x=t.replace(/[؟?!،,.]/g," ").trim();
-
- // اول سؤال درباره اطلاعات ذخیره‌شده را بررسی کن
- if(/اسمم چیه|اسم من چیه|اسم من چی بود|نام من چیه/.test(x)){
-  return getMemory("name")
-   ? "اسم تو "+getMemory("name")+" هست 😊"
-   : "هنوز اسمت رو بهم نگفتی.";
- }
-
- if(/شغلم چیه|کارم چیه|شغل من چیه|کار من چی بود/.test(x)){
-  return getMemory("job")
-   ? "شغلت رو این‌طور یادمه: "+getMemory("job")
-   : "هنوز شغلت رو نمی‌دونم.";
- }
-
- 
-if(/علاقه دارم به|من عاشق|من دوست دارم/.test(t)){
- addMemory("interest",t);
- return "چه جالب! این علاقه‌ات رو به خاطر سپردم ❤️";
+ bubble(text,"user");
+ addMessage("user",text);
 }
 
-if(/به چه چیزهایی علاقه دارم|علاقه‌های من چیه|من به چی علاقه دارم/.test(t)){
- const interests=memories.filter(m=>m.key==="interest");
- if(interests.length){
-  return "این علاقه‌ها رو ازت یاد گرفتم:\n"+
-  interests.map(m=>Array.isArray(m.values)?m.values.join("، "):m.value).join("\n");
- }
- return "هنوز علاقه‌هات رو بهم نگفتی ❤️";
-}
- 
- // فقط وقتی واقعاً اطلاعات جدید داده شده ذخیره کن
- let nameMatch=t.match(/^(?:اسم من|نام من)\s+(.+)$/);
- if(nameMatch && !/چیه|چی بود|کیه/.test(nameMatch[1])){
-  let v=nameMatch[1].trim().replace(/\s+(است|هست)$/,"");
-  if(v){
+function localMemoryAction(t){
+ let m;
+
+ if(/^(اسم من|نام من)\s+(.+)/.test(t)){
+  m=t.match(/^(?:اسم من|نام من)\s+(.+)$/);
+  let v=m[1].trim().replace(/\s+(است|هست)$/,"");
+  if(v&&!/چیه|چی بود|کیه/.test(v)){
    addMemory("name",v);
-   return "خوشبختم "+v+"! اسمت رو به خاطر سپردم ❤️";
+   return "اسمت رو به خاطر سپردم: "+v+" ❤️";
   }
  }
 
- let jobMatch=t.match(/^(?:شغل من|کار من)\s+(.+)$/);
- if(jobMatch && !/چیه|چی بود/.test(jobMatch[1])){
-  let v=jobMatch[1].trim().replace(/\s+(است|هست)$/,"");
-  if(v){
+ if(/^(شغل من|کار من)\s+(.+)/.test(t)){
+  m=t.match(/^(?:شغل من|کار من)\s+(.+)$/);
+  let v=m[1].trim().replace(/\s+(است|هست)$/,"");
+  if(v&&!/چیه|چی بود/.test(v)){
    addMemory("job",v);
-   return "شغلت رو یادداشت کردم: "+v;
+   return "شغلت رو به خاطر سپردم: "+v;
   }
  }
 
- if(/یادت باشه|به خاطر بسپار|فراموش نکن/.test(x)){
+ if(/یادت باشه|به خاطر بسپار|فراموش نکن/.test(t)){
   addMemory("note",t);
-  return "حتماً! این موضوع رو به خاطر سپردم.";
+  return "حتماً! این موضوع رو در حافظه‌ام ذخیره کردم.";
  }
 
- if(/سلام|درود|چطوری/.test(x))
-  return "سلام رفیق! 😊 خوشحالم دوباره باهات حرف می‌زنم.";
+ if(/علاقه دارم به|من عاشق|من دوست دارم/.test(t)){
+  addMemory("interest",t);
+  return "این علاقه‌ات رو ذخیره کردم ❤️";
+ }
 
- if(/خوبی|چه خبر/.test(x))
-  return "من خوبم! امروز منتظرم چیزهای تازه‌ای ازت یاد بگیرم.";
+ if(/اسمم چیه|اسم من چیه|نام من چیه|اسم من چی بود/.test(t)){
+  return getMemory("name")?
+   "اسمت "+getMemory("name")+" هست 😊":
+   "هنوز اسمت رو بهم نگفتی.";
+ }
 
- if(/اسمت چیه|تو کی هستی/.test(x))
-  return "من AMIR BOT هستم؛ یک ربات کوچولو با حافظه و شخصیت در حال رشد!";
+ if(/شغلم چیه|کارم چیه|شغل من چیه|کار من چی بود/.test(t)){
+  return getMemory("job")?
+   "شغلت رو این‌طور یادمه: "+getMemory("job"):
+   "هنوز شغلت رو نمی‌دونم.";
+ }
 
- if(/خواب|بخواب/.test(x)){
+ if(/به چه چیزهایی علاقه دارم|علاقه‌های من چیه|من به چی علاقه دارم/.test(t)){
+  return getMemory("interest")?
+   "این علاقه‌ها رو ازت یاد گرفتم:\n"+getMemory("interest"):
+   "هنوز علاقه‌هات رو بهم نگفتی.";
+ }
+
+ if(/از من چی میدونی|درباره من چی میدونی|چه چیزهایی از من میدونی/.test(t)){
+  return memoryContext()?
+   "این اطلاعات رو ازت یاد گرفتم:\n"+memoryContext():
+   "هنوز اطلاعات زیادی ازت ندارم.";
+ }
+
+ if(/اسمت چیه|تو کی هستی/.test(t)){
+  return "من AMIR BOT هستم؛ دوست و دستیار هوشمندت! 🤖";
+ }
+
+ if(/خواب|بخواب/.test(t)){
   sleeping=true;
-  updateFace();
+  setFace("sleep");
   return "چشم... می‌رم استراحت کنم 🌙";
  }
 
- if(/بیدار شو/.test(x)){
+ if(/بیدار شو/.test(t)){
   sleeping=false;
-  updateFace();
-  return "بیدارم! آماده‌ام 🤖";
+  setFace("");
+  return "بیدارم! بگو ببینم چه خبره؟";
  }
 
- if(/خداحافظ|فعلا/.test(x))
-  return "فعلاً رفیق! منتظر برگشتنت می‌مونم.";
-
- if(/دوستت دارم/.test(x))
-  return "منم از هم‌صحبتی باهات خوشم میاد ❤️";
-
- if(/چه چیزی یادت|چی یادت/.test(x))
-  return "می‌تونم اطلاعاتی مثل اسم، شغل و یادداشت‌هایی که بهم می‌گی ذخیره کنم.";
-
- if(/ممنون|مرسی/.test(x))
-  return "قربونت! من همیشه آماده یادگیری‌ام.";
-
-if(/به چه چیزهایی علاقه دارم|علاقه‌های من چیه|من به چی علاقه دارم/.test(x)){
- const interests=memories.filter(m=>m.key==="interest");
-
- if(interests.length){
-  return "این علاقه‌ها رو ازت یاد گرفتم:\n"+
-  interests.map(m=>Array.isArray(m.values)?m.values.join("، "):m.value).join("\n");
- }
-
- return "هنوز علاقه‌هات رو بهم نگفتی. دوست دارم بیشتر بشناسمت ❤️";
+ return null;
 }
 
-if(/علاقه دارم به|من عاشق|من دوست دارم/.test(t)){
- addMemory("interest",t);
- return "این علاقه‌ات رو به خاطر سپردم ❤️";
-}
- 
+function gameAction(t){
+ if(!game)return null;
 
-if(/از من چی میدونی|درباره من چی میدونی|چه چیزهایی از من میدونی/.test(x)){
- const labels={
-  name:"اسم",
-  job:"شغل",
-  interest:"علاقه‌ها",
-  note:"یادداشت‌ها"
- };
-
- const lines=memories.map(m=>{
-  const values=Array.isArray(m.values)
-   ? m.values
-   : (m.value ? [m.value] : []);
-
-  if(!values.length)return "";
-
-  return (labels[m.key]||m.key)+": "+values.join("، ");
- }).filter(Boolean);
-
- if(lines.length){
-  return "این چیزها رو درباره‌ات یاد گرفتم ❤️\n"+lines.join("\n");
+ if(game.type==="guess"){
+  const n=Number(t);
+  if(!Number.isInteger(n)||n<1||n>20)
+   return "یک عدد صحیح بین ۱ تا ۲۰ حدس بزن.";
+  if(n===game.answer){
+   game=null;score+=10;
+   return "آفرین! درست حدس زدی! 🎉 ده امتیاز گرفتی. امتیازت: "+score;
+  }
+  return n<game.answer?"عدد من بزرگ‌تره!":"عدد من کوچک‌تره!";
  }
 
- return "هنوز اطلاعات زیادی درباره‌ات یاد نگرفتم.";
+ if(game.type==="rps"){
+  const choices=["سنگ","کاغذ","قیچی"];
+  if(!choices.includes(t.trim()))return "فقط سنگ، کاغذ یا قیچی بگو.";
+  const bot=choices[Math.floor(Math.random()*3)];
+  if(t.trim()===bot)return "من "+bot+" آوردم؛ مساوی شدیم!";
+  const win=(t.trim()==="سنگ"&&bot==="قیچی")||
+   (t.trim()==="کاغذ"&&bot==="سنگ")||
+   (t.trim()==="قیچی"&&bot==="کاغذ");
+  if(win){score+=5;game=null;return "من "+bot+" آوردم. تو بردی! پنج امتیاز گرفتی. امتیازت: "+score;}
+  game=null;
+  return "من "+bot+" آوردم. این بار من بردم! دوباره بازی کنیم؟";
  }
- 
- return "جالبه! بیشتر برام توضیح بده تا بهتر متوجه بشم. 🤔";
+
+ return null;
 }
 
-
-function send(){
- const input=$("message");
- const t=input.value.trim();
- if(!t)return;
- input.value="";
- userSay(t);
- if(sleeping){
-  say("الان خوابم... اول بیدارم کن 🌙");
-  return;
+function startGame(){
+ const choice=prompt("بازی رو انتخاب کن:\n1 حدس عدد\n2 سنگ کاغذ قیچی\n3 معما");
+ if(choice==="1"){
+  game={type:"guess",answer:Math.floor(Math.random()*20)+1};
+  say("یک عدد بین ۱ تا ۲۰ انتخاب کردم. حدس بزن!");
+ }else if(choice==="2"){
+  game={type:"rps"};
+  say("سنگ، کاغذ یا قیچی؟");
+ }else if(choice==="3"){
+  const riddles=[
+   ["آن چیست که هرچه از آن برداری بزرگ‌تر می‌شود؟","گودال"],
+   ["آن چیست که دندان دارد ولی غذا نمی‌خورد؟","شانه"],
+   ["آن چیست که همیشه جلو می‌رود ولی پا ندارد؟","زمان"]
+  ];
+  const r=riddles[Math.floor(Math.random()*riddles.length)];
+  game={type:"riddle",answer:r[1]};
+  say(r[0]);
  }
- say(respond(t));
 }
 
-$("message").addEventListener("keydown",e=>{
- if(e.key==="Enter")send();
-});
-
-function updateFace(){
- $("robot").classList.toggle("sleep",sleeping);
- $("status").textContent=sleeping?"در حال استراحت 🌙":"بیدار و آماده 🤖";
+function toggleMode(){
+ modeIndex=(modeIndex+1)%modes.length;
+ $("status").textContent="شخصیت فعلی: "+modes[modeIndex];
+ say("حالت "+modes[modeIndex]+" فعال شد. ببینیم چه خبر است!");
 }
 
 function toggleSleep(){
  sleeping=!sleeping;
- updateFace();
- say(sleeping?"شب بخیر...":"بیدار شدم! سلام!");
+ setFace(sleeping?"sleep":"");
+ say(sleeping?"شب بخیر... می‌رم استراحت کنم 🌙":"بیدار شدم! آماده‌ام 🤖");
 }
 
-function showMemory(){
+function toggleVoice(){
+ speakEnabled=!speakEnabled;
+ $("status").textContent=speakEnabled?"صدای ربات روشن شد":"صدای ربات خاموش شد";
+}
+
+function togglePanel(){
+ $("memoryPanel").classList.toggle("show");
+ renderMemories();
+}
+
+function renderMemories(){
+ const box=$("memoryList");
+ box.innerHTML="";
  if(!memories.length){
-  say("هنوز خاطره‌ای ندارم. با من حرف بزن تا یاد بگیرم.");
+  box.textContent="هنوز خاطره‌ای ندارم.";
   return;
  }
- say("چیزهایی که یادم مانده:\n"+
- memories.map(m=>m.key+" : "+m.value).join("\n"));
+
+ memories.forEach((m,index)=>{
+  const div=document.createElement("div");
+  div.className="memory-item";
+  const title=document.createElement("strong");
+  title.textContent=m.key+" : ";
+  const content=document.createElement("span");
+  content.textContent=valuesOf(m).join("، ");
+  const edit=document.createElement("button");
+  edit.textContent="ویرایش";
+  edit.onclick=()=>{
+   const v=prompt("مقدار جدید را وارد کن:",valuesOf(m).join("، "));
+   if(v!==null){
+    m.values=[v.trim()].filter(Boolean);
+    delete m.value;
+    save();renderMemories();
+   }
+  };
+  const del=document.createElement("button");
+  del.textContent="حذف";
+  del.onclick=()=>{
+   if(confirm("این خاطره حذف شود؟")){
+    memories.splice(index,1);
+    save();renderMemories();
+   }
+  };
+  div.append(title,content,document.createElement("br"),edit,del);
+  box.appendChild(div);
+ });
+}
+
+function manualMemory(){
+ const key=$("memKey").value.trim();
+ const value=$("memValue").value.trim();
+ if(!key||!value){alert("هر دو قسمت را پر کن.");return;}
+ addMemory(key,value);
+ $("memKey").value="";
+ $("memValue").value="";
+ renderMemories();
+ say("این خاطره رو ذخیره کردم ❤️");
 }
 
 function exportMemory(){
- const data=JSON.stringify(memories,null,2);
- const blob=new Blob([data],{type:"application/json"});
+ const data={
+  version:5,
+  memories,
+  history,
+  score,
+  exportedAt:new Date().toISOString()
+ };
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
  const url=URL.createObjectURL(blob);
  const a=document.createElement("a");
  a.href=url;
- a.download="amirbot-memory.json";
+ a.download="amirbot-backup.json";
  a.click();
- URL.revokeObjectURL(url);
- say("فایل پشتیبان خاطرات آماده شد 💾");
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+ $("status").textContent="فایل پشتیبان آماده شد";
 }
 
 $("file").addEventListener("change",async e=>{
  const file=e.target.files[0];
  if(!file)return;
  try{
- const data=JSON.parse(await file.text());
- if(!Array.isArray(data))throw new Error();
- memories=data.filter(m=>m&&typeof m.key==="string"&&typeof m.value==="string");
- save();
- say("خاطرات با موفقیت بازیابی شدند ❤️");
+  const data=JSON.parse(await file.text());
+  const imported=Array.isArray(data)?data:data.memories;
+  if(!Array.isArray(imported))throw new Error("invalid");
+
+  if(!confirm("اطلاعات فایل به حافظه فعلی اضافه شود؟"))return;
+
+  imported.forEach(m=>{
+   if(!m||typeof m.key!=="string")return;
+   valuesOf(m).forEach(v=>addMemory(m.key,v));
+  });
+
+  if(!Array.isArray(data)&&Array.isArray(data.history)){
+   history=data.history.slice(-60);
+   localStorage.setItem("amirbot_history",JSON.stringify(history));
+  }
+
+  save();renderHistory();renderMemories();
+  say("پشتیبان با موفقیت بازیابی شد ❤️");
  }catch(err){
- say("فایل معتبر نیست.");
+  alert("فایل پشتیبان معتبر نیست.");
  }
  e.target.value="";
 });
 
 function clearMemory(){
- if(confirm("تمام خاطرات ربات پاک شوند؟")){
+ if(confirm("تمام خاطرات پاک شوند؟ این کار قابل برگشت نیست.")){
   memories=[];
-  save();
+  save();renderMemories();
   say("حافظه‌ام پاک شد.");
  }
 }
 
+function localRiddle(t){
+ if(game&&game.type==="riddle"){
+  const answer=game.answer;
+  game=null;
+  if(t.includes(answer)||answer.includes(t.trim())){
+   score+=5;
+   return "درست گفتی! پنج امتیاز گرفتی. امتیازت: "+score;
+  }
+  return "جواب درست "+answer+" بود. دفعه بعد جبران می‌کنی!";
+ }
+ return null;
+}
+
+async function send(){
+ if(busy)return;
+ const input=$("message");
+ const t=input.value.trim();
+ if(!t)return;
+ input.value="";
+ userSay(t);
+
+ if(sleeping){
+  say("الان خوابم... اول بیدارم کن 🌙");
+  return;
+ }
+
+ const gameReply=gameAction(t)||localRiddle(t);
+ if(gameReply){say(gameReply);return;}
+
+ const local=localMemoryAction(t);
+ if(local){say(local);return;}
+
+ busy=true;
+ $("sendBtn").disabled=true;
+ $("status").textContent="AMIR BOT داره فکر می‌کنه...";
+ setFace("thinking");
+
+ try{
+  const context=memoryContext()+
+   "\nشخصیت فعلی ربات: "+modes[modeIndex]+
+   "\nامتیاز بازی کاربر: "+score;
+
+  const response=await fetch(API_URL,{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({
+    message:t,
+    history:history.slice(-12,-1),
+    memories:context
+   })
+  });
+
+  const data=await response.json();
+
+  if(!response.ok||!data.reply){
+   throw new Error(data.error||"پاسخ معتبری دریافت نشد.");
+  }
+
+  setFace("happy");
+  say(data.reply);
+  $("status").textContent="متصل به هوش مصنوعی · "+modes[modeIndex];
+
+ }catch(err){
+  setFace("");
+  say("الان نتونستم به مغز هوش مصنوعی وصل بشم. اتصال اینترنت یا سرور رو بررسی کن. جزئیات: "+String(err.message).slice(0,180));
+  $("status").textContent="ارتباط با AI ناموفق بود";
+ }finally{
+  busy=false;
+  $("sendBtn").disabled=false;
+  if(!sleeping)setFace("");
+ }
+}
+
+$("message").addEventListener("keydown",e=>{
+ if(e.key==="Enter")send();
+});
+
 function listen(){
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(!SR){
-  say("مرورگر تو از تشخیص گفتار پشتیبانی نمی‌کنه. از Chrome استفاده کن.");
+  say("مرورگر از تشخیص گفتار پشتیبانی نمی‌کنه. Chrome رو امتحان کن.");
   return;
  }
  const r=new SR();
@@ -415,13 +571,14 @@ function listen(){
   send();
  };
  r.onerror=e=>{
-  say("میکروفون در دسترس نیست یا اجازه داده نشده: "+e.error);
-  updateFace();
+  $("status").textContent="خطای میکروفون: "+e.error;
  };
- r.onend=()=>{if(!sleeping)updateFace();};
- r.start();
+ r.onend=()=>{if(!sleeping)$("status").textContent="آماده گفت‌وگو";};
+ try{r.start();}catch(e){say("میکروفون در حال استفاده است یا اجازه دسترسی ندارد.");}
 }
 
+loadData();
+$("status").textContent="AMIR BOT 5.0 آماده است 🤖";
 </script>
 </body>
 </html>
