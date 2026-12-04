@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07121b">
+<title>AMIR BOT 9.0 - Learning & Living Mind</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top,#102b3b,#050b12 75%);color:#e8faff;font-family:Tahoma,Arial,sans-serif}
+.app{width:100%;max-width:520px;margin:auto;padding:16px;display:flex;flex-direction:column;align-items:center}
+h1{color:#00e5ff;letter-spacing:4px;margin:12px;text-shadow:0 0 15px #00dfff88}
+.status{color:#78aab7;font-size:12px;margin:5px 0 12px;text-align:center;min-height:18px}
+.robot-stage{width:100%;height:265px;display:flex;justify-content:center;align-items:flex-start;position:relative;margin:8px 0 8px;overflow:hidden}
+.robot-character{position:relative;width:270px;height:250px;display:flex;justify-content:center;align-items:flex-start;transform-origin:center top;animation:characterBreath 4s ease-in-out infinite;cursor:pointer;user-select:none;touch-action:manipulation}
+.robot{width:205px;height:165px;flex-shrink:0;border:3px solid #00cce8;border-radius:45% 45% 38% 38%;background:linear-gradient(145deg,#244c60,#0b1c29 65%,#07121b);box-shadow:0 0 35px #00d9ff55,inset 0 0 25px #00d9ff22,inset 0 -12px 25px #0008;display:flex;align-items:center;justify-content:center;gap:25px;position:relative;margin-top:35px;transition:border-color .3s,box-shadow .3s;z-index:3}
+.robot:before{content:"";position:absolute;width:9px;height:20px;border-radius:8px;background:#00cce8;top:-22px;left:50%;transform:translateX(-50%);box-shadow:0 0 12px #00eaff}
+.robot:after{content:"";position:absolute;width:15px;height:15px;border-radius:50%;background:#00eaff;top:-34px;left:50%;transform:translateX(-50%);box-shadow:0 0 18px #00eaff;animation:antenna 2.5s ease-in-out infinite}
+.eye{width:40px;height:54px;border-radius:50%;background:linear-gradient(180deg,#b8ffff,#00eaff 55%,#00a7d0);box-shadow:0 0 22px #00eaff,0 0 40px #00eaff55;position:relative;transition:all .25s;overflow:hidden}
+.eye:after{content:"";position:absolute;width:12px;height:12px;background:#fff;border-radius:50%;top:8px;right:8px;opacity:.8;box-shadow:0 0 8px white}
+.mouth{position:absolute;bottom:25px;width:40px;height:9px;border-bottom:3px solid #00eaff;border-radius:50%;transition:all .25s;filter:drop-shadow(0 0 5px #00eaff)}
+.side-light{position:absolute;width:7px;height:25px;border-radius:8px;background:#00cce8;box-shadow:0 0 12px #00cce8;top:65px}
+.side-light.left{left:-10px}.side-light.right{right:-10px}
+.arm{position:absolute;top:145px;width:34px;height:82px;z-index:2;transform-origin:top center;transition:top .25s,left .25s,right .25s,transform .25s}
+.arm.left{left:16px;transform:rotate(24deg)}.arm.right{right:16px;transform:rotate(-24deg)}
+.upper-arm{width:24px;height:49px;border-radius:15px;background:linear-gradient(90deg,#0b2533,#286078,#0b2533);border:2px solid #087f9b}
+.hand{width:34px;height:27px;margin:0 -5px;border-radius:12px 12px 15px 15px;background:linear-gradient(145deg,#286078,#0b2533);border:2px solid #087f9b;position:relative}
+.hand:before,.hand:after{content:"";position:absolute;width:7px;height:13px;border-radius:5px;background:#1b5268;border:1px solid #087f9b;bottom:-8px}
+.hand:before{left:3px}.hand:after{right:3px}
+.robot.sleep .eye{height:5px;border-radius:5px}.robot.sleep .mouth{width:25px}
+.robot.happy{border-color:#00ffad;box-shadow:0 0 45px #00ff9977,inset 0 0 25px #00ff9922}
+.robot.happy .eye{height:35px;border-radius:50% 50% 15% 15%}
+.robot.angry{border-color:#ff5656;box-shadow:0 0 35px #ff333355}.robot.angry .eye{background:#ff5252;box-shadow:0 0 20px #ff3333}
+.robot.thinking{border-color:#d28aff;box-shadow:0 0 35px #bd75ff66}.robot.thinking .eye{animation:scanEye 1.2s ease-in-out infinite alternate}
+.robot.surprised .eye{height:65px;width:45px}
+.robot.surprised .mouth{width:17px;height:22px;border:3px solid #00eaff;border-radius:50%}
+.robot.playful .eye{height:38px;transform:rotate(-8deg)}.robot.playful .mouth{width:30px;height:16px;border-bottom:4px solid #00eaff}
+.robot.blink .eye{transform:scaleY(.06)}.robot.blink .eye:after{opacity:0}
+.robot.look-left .eye{transform:translateX(-6px)}.robot.look-right .eye{transform:translateX(6px)}
+.robot-character.dance{animation:wholeDance .38s ease-in-out infinite alternate}
+.robot-character.dance .arm.left{animation:armDance .38s infinite alternate}
+.robot-character.dance .arm.right{animation:armDance .38s infinite alternate-reverse}
+.robot-character.wave .arm.right{animation:wave .35s ease-in-out 5}
+.robot-character.jump{animation:jump .65s ease-in-out 2}
+.robot-character.pose-happy .arm.right{top:105px;right:27px;transform:rotate(-115deg);z-index:4}
+.robot-character.pose-happy .arm.left{top:105px;left:27px;transform:rotate(115deg);z-index:4}
+.robot-character.pose-angry .arm.left{top:155px;left:83px;transform:rotate(72deg);z-index:4}
+.robot-character.pose-angry .arm.right{top:155px;right:83px;transform:rotate(-72deg);z-index:4}
+.robot-character.pose-thinking .arm.right{top:95px;right:58px;transform:rotate(-135deg);z-index:4}
+.robot-character.pose-thinking .arm.left{top:150px;left:16px;transform:rotate(20deg)}
+@keyframes characterBreath{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes antenna{0%,100%{opacity:.55;transform:translateX(-50%) scale(.8)}50%{opacity:1;transform:translateX(-50%) scale(1.2)}}
+@keyframes scanEye{from{transform:translateX(-5px)}to{transform:translateX(5px)}}
+@keyframes wholeDance{from{transform:rotate(-7deg) translateY(0)}to{transform:rotate(7deg) translateY(-9px)}}
+@keyframes armDance{from{transform:rotate(-45deg)}to{transform:rotate(55deg)}}
+@keyframes wave{0%,100%{transform:rotate(-15deg)}50%{transform:rotate(-115deg)}}
+@keyframes jump{0%,100%{transform:translateY(0)}50%{transform:translateY(-25px)}}
+.chat{width:100%;height:300px;overflow-y:auto;background:#102431;border:1px solid #245064;border-radius:16px;padding:12px;margin-bottom:12px;box-shadow:inset 0 0 15px #0005;scroll-behavior:smooth}
+.msg{padding:10px 12px;border-radius:12px;margin:8px 0;line-height:1.9;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.bot{background:#173d4d;text-align:right}.user{background:#075b68;text-align:right}
+.inputrow{display:flex;width:100%;gap:7px}
+input,select{min-width:0;background:#102431;color:white;border:1px solid #00aeca;border-radius:12px;padding:12px;font-size:14px}
+#message{flex:1}
+button{background:#007f98;color:white;border:0;border-radius:11px;padding:11px 13px;font-size:13px;cursor:pointer;transition:filter .2s,transform .2s}
+button:active{transform:scale(.94);filter:brightness(1.3)}button:disabled{opacity:.5}
+.controls{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin-top:12px;width:100%}
+.controls button{background:linear-gradient(145deg,#19495a,#102b3a);border:1px solid #236276}
+.small{font-size:11px;color:#7195a2;margin-top:15px;text-align:center}
+.panel{display:none;width:100%;background:#102431;border:1px solid #245064;border-radius:15px;padding:13px;margin-top:12px}
+.panel.show{display:block}.memory-item{padding:9px;border-bottom:1px solid #34515d;font-size:13px;line-height:1.8}
+.memory-item button{padding:6px 9px;margin:3px}
+.panel input,.panel select{width:100%;margin:5px 0}
+.row{display:flex;gap:7px;margin:7px 0}.row>*{flex:1}
+#file{display:none}.sound-on{border-color:#00ffad!important;color:#baffdf!important}
+.action-row{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}.action-row button{padding:7px 10px}
+.learn-card{border:1px solid #b58cff66;background:#271c3c;border-radius:10px;padding:10px;margin-top:8px}
+.learn-card small{color:#c9b4ed;display:block;margin-bottom:7px}
+.learn-card button{margin-left:5px}
+@media(max-width:380px){.robot-stage{height:245px}.robot-character{transform:scale(.9);transform-origin:top center}.chat{height:270px}}
+</style>
+</head>
+<body>
+<div class="app">
+<h1>AMIR BOT</h1>
+<div class="status" id="status">در حال آماده‌سازی مغز ربات...</div>
+<div class="robot-stage">
+ <div class="robot-character" id="character" title="من رو لمس کن!">
+  <div class="robot" id="robot"><div class="side-light left"></div><div class="side-light right"></div><div class="eye"></div><div class="eye"></div><div class="mouth"></div></div>
+  <div class="arm left"><div class="upper-arm"></div><div class="hand"></div></div>
+  <div class="arm right"><div class="upper-arm"></div><div class="hand"></div></div>
+ </div>
+</div>
+<div class="chat" id="chat"></div>
+<div class="inputrow"><input id="message" placeholder="با من حرف بزن..." autocomplete="off"><button id="sendBtn" onclick="send()">ارسال</button></div>
+<div class="controls">
+ <button onclick="listen()">🎤 صحبت</button>
+ <button onclick="toggleSleep()">🌙 خواب / بیدار</button>
+ <button onclick="togglePanel()">🧠 مدیریت حافظه</button>
+ <button onclick="startGame()">🎮 بازی</button>
+ <button onclick="toggleMode()">🎭 تغییر شخصیت</button>
+ <button onclick="waveNow()">👋 سلام!</button>
+ <button onclick="danceNow()">💃 رقص!</button>
+ <button onclick="clearChat()">🗑 پاک کردن چت</button>
+ <button onclick="toggleOnline()" id="onlineBtn">🌐 مغز آنلاین: روشن</button>
+ <button onclick="toggleAuto()" id="autoBtn">🤖 حالت خودکار: روشن</button>
+ <button onclick="toggleSound()" id="soundBtn">🔊 افکت صوتی: روشن</button>
+ <button onclick="exportMemory()">💾 پشتیبان</button>
+ <button onclick="$('file').click()">📂 بازیابی</button>
+</div>
+<div class="panel" id="memoryPanel">
+ <h3>🧠 حافظه AMIR BOT</h3>
+ <div id="memoryList"></div><hr>
+ <h4>افزودن دانسته جدید</h4>
+ <input id="memKey" placeholder="موضوع؛ مثلاً اسم، شغل، علاقه">
+ <input id="memValue" placeholder="چیزی که باید به خاطر بسپارم">
+ <button onclick="manualMemory()">ذخیره دانسته</button>
+ <button onclick="exportMemory()">دانلود پشتیبان</button>
+ <button onclick="clearMemory()">پاک کردن همه دانسته‌ها</button>
+ <p class="small">دانسته‌های این بخش روی همین گوشی ذخیره می‌شوند و در حالت آفلاین هم در دسترس‌اند.</p>
+</div>
+<div class="small" id="footer">AMIR BOT 9.0 · LEARNING & LIVING MIND · آنلاین + حافظه آفلاین</div>
+<input type="file" id="file" accept=".json,application/json">
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const API_URL="https://weathered-hall-7c50.nova-d8511d.workers.dev";
+let memories=[],archive=[],session=[],sleeping=false,busy=false,modeIndex=0,game=null,score=0;
+let faceTimer=null,idleTimer=null,autoTimer=null,poseTimer=null;
+let autoEnabled=localStorage.getItem("amirbot_auto")!=="off",onlineEnabled=localStorage.getItem("amirbot_online")!=="off";
+let lastInteraction=Date.now(),lastAuto=0;
+let soundEnabled=localStorage.getItem("amirbot_sound")!=="off";
+let audioContext=null,audioReady=false,startupPlayed=false;
+let pendingLearning=null;
+const modes=["دوست صمیمی","کارآگاه","مافیایی","کمدین","نابغه","خواب‌آلود"];
+const BOT_STYLE="تو AMIR BOT هستی؛ یک همراه فارسی‌زبان صمیمی، باهوش و طبیعی. پاسخ‌ها باید متنوع، مرتبط با آخرین حرف کاربر و متناسب با موضوع باشند. از عبارت‌های کلیشه‌ای و تکراری مثل «با قهوه لذت ببر» بی‌دلیل استفاده نکن. اگر پاسخ را نمی‌دانی صادقانه بگو. اطلاعات موجود در حافظه را به‌عنوان دانسته‌های کاربر به کار ببر، اما چیزی را جعل نکن. فارسی محاوره‌ای روان بنویس. شخصیت فعلی: ";
+function unlockAudio(){
+ if(!soundEnabled)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+ try{if(!audioContext)audioContext=new AC();if(audioContext.state==="suspended")audioContext.resume();audioReady=true;if(!startupPlayed){startupPlayed=true;playSound("startup")}}catch(e){}
+}
+function tone(freq,duration,delay=0,wave="sine",volume=.045){
+ if(!soundEnabled||!audioContext||!audioReady)return;const start=audioContext.currentTime+delay;
+ const osc=audioContext.createOscillator(),gain=audioContext.createGain();osc.type=wave;osc.frequency.setValueAtTime(freq,start);
+ gain.gain.setValueAtTime(.0001,start);gain.gain.exponentialRampToValueAtTime(volume,start+.018);gain.gain.exponentialRampToValueAtTime(.0001,start+duration);
+ osc.connect(gain);gain.connect(audioContext.destination);osc.start(start);osc.stop(start+duration+.03);
+}
+function playSound(kind){
+ if(!soundEnabled)return;unlockAudio();if(!audioReady)return;
+ if(kind==="startup"){tone(440,.12,0);tone(660,.16,.13);tone(880,.2,.3)}
+ else if(kind==="send"){tone(520,.08);tone(740,.1,.08)}
+ else if(kind==="reply"){tone(660,.1);tone(880,.14,.1)}
+ else if(kind==="thinking"){tone(390,.09,0,"triangle",.025);tone(460,.09,.13,"triangle",.025)}
+ else if(kind==="happy"){tone(660,.1);tone(830,.1,.1);tone(990,.18,.2)}
+ else if(kind==="error"){tone(240,.16,0,"square",.025);tone(180,.22,.18,"square",.025)}
+ else if(kind==="wake"){tone(500,.1);tone(700,.14,.12)}
+}
+function toggleSound(){soundEnabled=!soundEnabled;localStorage.setItem("amirbot_sound",soundEnabled?"on":"off");$("soundBtn").textContent=soundEnabled?"🔊 افکت صوتی: روشن":"🔇 افکت صوتی: خاموش";$("soundBtn").classList.toggle("sound-on",soundEnabled);if(soundEnabled){unlockAudio();playSound("wake")}$("status").textContent=soundEnabled?"افکت‌های صوتی روشن شدند":"افکت‌های صوتی خاموش شدند"}
+function loadData(){
+ try{memories=JSON.parse(localStorage.getItem("amirbot_memory")||"[]");if(!Array.isArray(memories))memories=[]}catch(e){memories=[]}
+ try{archive=JSON.parse(localStorage.getItem("amirbot_archive")||"null");if(!Array.isArray(archive)){const old=JSON.parse(localStorage.getItem("amirbot_history")||"[]");archive=Array.isArray(old)?old:[];localStorage.setItem("amirbot_archive",JSON.stringify(archive))}}catch(e){archive=[]}
+ try{session=JSON.parse(localStorage.getItem("amirbot_session")||"null");if(!Array.isArray(session)){session=archive.length?archive.slice(-60):[];localStorage.setItem("amirbot_session",JSON.stringify(session))}}catch(e){session=[]}
+ try{score=Number(localStorage.getItem("amirbot_score")||0)}catch(e){score=0}
+ renderHistory();
+}
+function save(){
+ try{localStorage.setItem("amirbot_memory",JSON.stringify(memories));localStorage.setItem("amirbot_archive",JSON.stringify(archive));localStorage.setItem("amirbot_session",JSON.stringify(session));localStorage.setItem("amirbot_score",String(score));$("status").textContent="حافظه ذخیره شد · "+memories.length+" موضوع"}
+ catch(e){$("status").textContent="فضای ذخیره مرورگر پر شده؛ پشتیبان بگیر"}
+}
+function valuesOf(m){if(Array.isArray(m.values))return m.values;if(m.value)return[m.value];return[]}
+function addMemory(key,value){
+ key=String(key||"").trim();value=String(value||"").trim();if(!key||!value)return;
+ let item=memories.find(m=>m.key.toLowerCase()===key.toLowerCase());
+ if(item){if(!Array.isArray(item.values)){item.values=item.value?[item.value]:[];delete item.value}if(!item.values.includes(value))item.values.push(value);item.updatedAt=new Date().toISOString()}
+ else memories.push({key,values:[value],createdAt:new Date().toISOString()});
+ save();renderMemories();
+}
+function getMemory(key){const item=memories.find(m=>m.key.toLowerCase()===key.toLowerCase());return item?valuesOf(item).join("، "):null}
+function memoryContext(){return memories.slice(-60).map(m=>m.key+": "+valuesOf(m).join("، ")).join("\n").slice(0,6000)}
+function archiveContext(){return archive.slice(-16).map(m=>(m.role==="user"?"کاربر":"AMIR BOT")+": "+m.content).join("\n").slice(-5000)}
+function addMessage(role,text){
+ const item={role,content:text,at:new Date().toISOString()};archive.push(item);session.push(item);
+ if(archive.length>1000)archive=archive.slice(-1000);if(session.length>100)session=session.slice(-100);save();
+}
+function bubble(text,type){
+ const div=document.createElement("div");div.className="msg "+type;div.textContent=text;$("chat").appendChild(div);$("chat").scrollTop=$("chat").scrollHeight;return div;
+}
+function renderHistory(){
+ const box=$("chat");box.innerHTML="";
+ if(!session.length){bubble("سلام رفیق! من AMIR BOT 9.0 هستم! 🤖\nحالا می‌تونم با اجازه تو چیزهای تازه یاد بگیرم و دانسته‌هام رو آفلاین نگه دارم. صورتم رو لمس کن یا باهام حرف بزن!","bot");return}
+ session.slice(-50).forEach(m=>bubble(m.content,m.role==="user"?"user":"bot"));
+}
+function clearChat(){if(!confirm("صفحه چت پاک شود؟ آرشیو و حافظه آموزشی باقی می‌مانند."))return;session=[];localStorage.setItem("amirbot_session","[]");renderHistory();$("status").textContent="صفحه چت پاک شد؛ آرشیو محفوظ است"}
+function setFace(face){const robot=$("robot");robot.classList.remove("sleep","happy","angry","thinking","surprised","playful","look-left","look-right");if(face)robot.classList.add(face)}
+function setPose(pose,duration=2300){const c=$("character");c.classList.remove("pose-happy","pose-angry","pose-thinking");if(pose)c.classList.add("pose-"+pose);clearTimeout(poseTimer);if(pose)poseTimer=setTimeout(()=>c.classList.remove("pose-"+pose),duration)}
+function restoreFace(){if(sleeping){setFace("sleep");setPose(null)}else if(busy){setFace("thinking");setPose("thinking",1200)}else{setFace("");setPose(null)}}
+function stopBodyActions(){$("character").classList.remove("dance","wave","jump")}
+function danceNow(){if(sleeping||busy)return;const c=$("character");stopBodyActions();c.classList.add("dance");setFace("happy");setPose(null);playSound("happy");$("status").textContent="دارم می‌رقصم! 💃";setTimeout(()=>{c.classList.remove("dance");restoreFace();$("status").textContent="AMIR BOT آماده است"},2600)}
+function waveNow(){if(sleeping||busy)return;const c=$("character");stopBodyActions();c.classList.add("wave");setFace("happy");setPose("happy",1800);playSound("reply");$("status").textContent="سلام رفیق! 👋";setTimeout(()=>{c.classList.remove("wave");restoreFace()},2200)}
+function blink(){if(sleeping)return;const robot=$("robot");robot.classList.add("blink");setTimeout(()=>robot.classList.remove("blink"),150)}
+function touchReaction(){lastInteraction=Date.now();unlockAudio();if(sleeping){$("status").textContent="هیس... خوابم! 😴";return}if(busy)return;const reactions=["happy","surprised","playful","look-left","look-right"],face=reactions[Math.floor(Math.random()*reactions.length)];setFace(face);if(face==="happy")setPose("happy",1500);else setPose(null);const texts=["هی! قلقلکم دادی؟ 😂","چیه؟ منو صدا کردی؟ 🤖","سلام! اینجام!","آروم‌تر رفیق! 😁","دارم نگاهت می‌کنم..."];$("status").textContent=texts[Math.floor(Math.random()*texts.length)];clearTimeout(faceTimer);faceTimer=setTimeout(()=>{restoreFace();$("status").textContent="آماده گفت‌وگو"},1600)}
+$("character").addEventListener("pointerdown",touchReaction);
+function scheduleIdle(){clearTimeout(idleTimer);idleTimer=setTimeout(()=>{if(!sleeping&&!busy&&document.visibilityState==="visible"){const action=Math.random();if(action<.5)blink();else if(action<.7){setFace(Math.random()<.5?"look-left":"look-right");setTimeout(restoreFace,1000)}else if(action<.85)danceNow();else{setFace("surprised");setTimeout(restoreFace,900)}}scheduleIdle()},7000+Math.random()*9000)}
+function say(text){
+ bubble(text,"bot");addMessage("assistant",text);
+ const positive=/خوشحال|عالی|آفرین|دوستت دارم|تبریک|موفق|درست گفتی|❤️|😊|😄|😁|خوبه/.test(text);
+ const negative=/عصبانی|ناراحت|اشتباه|متأسف|متاسف|خطا|مشکل/.test(text);
+ if(positive){setFace("happy");setPose("happy",2200);playSound("happy")}else if(negative){setFace("angry");setPose("angry",2200)}else{setFace("playful");setPose(null);playSound("reply")}
+}
+function userSay(text){bubble(text,"user");addMessage("user",text);playSound("send")}
+function approveLearning(candidate,card){
+ addMemory(candidate.key,candidate.value);pendingLearning=null;
+ card.innerHTML="";const done=document.createElement("span");done.textContent="✓ یاد گرفتم و در حافظه این گوشی ذخیره کردم.";card.appendChild(done);$("status").textContent="دانسته جدید ذخیره شد";
+}
+function declineLearning(card){pendingLearning=null;card.innerHTML="باشه، فقط در همین گفت‌وگو می‌مونه و ذخیره‌اش نمی‌کنم."}
+function offerLearning(candidate){
+ if(!candidate||!candidate.key||!candidate.value)return;
+ const card=document.createElement("div");card.className="learn-card";
+ const small=document.createElement("small");small.textContent="یک نکته برای یادگیری پیدا کردم؛ اجازه می‌دی ذخیره‌اش کنم؟";
+ const content=document.createElement("div");content.textContent=candidate.key+" : "+candidate.value;
+ const yes=document.createElement("button");yes.textContent="بله، یاد بگیر";yes.onclick=()=>approveLearning(candidate,card);
+ const no=document.createElement("button");no.textContent="نه، ذخیره نکن";no.onclick=()=>declineLearning(card);
+ card.append(small,content,document.createElement("br"),yes,no);$("chat").appendChild(card);$("chat").scrollTop=$("chat").scrollHeight;pendingLearning=candidate;
+}
+function detectLearning(t){
+ const s=t.trim();
+ let m;
+ if((m=s.match(/^(?:اسم من|نام من)\s+(.+?)(?:\s+است|\s+هست)?[.!؟،]*$/)))return{key:"name",value:m[1].trim()};
+ if((m=s.match(/^(?:شغل من|کار من)\s+(.+?)(?:\s+است|\s+هست)?[.!؟،]*$/)))return{key:"job",value:m[1].trim()};
+ if(/(?:من عاشق|من دوست دارم|علاقه دارم به|به .* علاقه دارم)/.test(s))return{key:"علاقه‌ها",value:s};
+ if(/(?:یادت باشه|به خاطر بسپار|فراموش نکن)\s*(.*)/.test(s)){m=s.match(/(?:یادت باشه|به خاطر بسپار|فراموش نکن)\s*(.*)/);return{key:"یادداشت",value:m[1]||s}}
+ if(/(?:من معمولاً|من همیشه|ترجیح می‌دم|ترجیح میدهم|دوست ندارم)/.test(s))return{key:"ترجیحات",value:s};
+ return null;
+}
+function forgetMemory(t){
+ const q=t.replace(/^(?:فراموش کن|این رو فراموش کن|یادت نباشه)\s*/,"").trim();
+ if(!q||/همه|تمام/.test(q)){if(confirm("تمام دانسته‌های آموزشی پاک شوند؟")){memories=[];save();renderMemories();return"همه دانسته‌های شخصی رو پاک کردم."}return"باشه، چیزی رو پاک نکردم."}
+ const before=memories.length;memories=memories.filter(m=>m.key.toLowerCase()!==q.toLowerCase()&&!valuesOf(m).some(v=>v.includes(q)));
+ if(memories.length!==before){save();renderMemories();return"این مورد رو از حافظه‌ام پاک کردم: "+q}
+ return"موردی با این عنوان در حافظه‌ام پیدا نکردم.";
+}
+function localMemoryAction(t){
+ let m;
+ if(/^(?:یاد بگیر|آموزش بده|ذخیره کن)\s*[:：]?\s*/.test(t)){
+  const body=t.replace(/^(?:یاد بگیر|آموزش بده|ذخیره کن)\s*[:：]?\s*/,"").trim();
+  if(!body)return"چی رو یاد بگیرم؟ بعد از «یاد بگیر» برام بنویس.";
+  addMemory("آموزش‌های تو",body);return"یاد گرفتم و روی همین گوشی ذخیره کردم. حتی وقتی اینترنت قطع باشه می‌تونم بهش رجوع کنم.";
+ }
+ if(/^(?:فراموش کن|این رو فراموش کن|یادت نباشه)/.test(t))return forgetMemory(t);
+ if(/اسمم چیه|اسم من چیه|نام من چیه|اسم من چی بود/.test(t))return getMemory("name")?"اسمت "+getMemory("name")+" هست 😊":"هنوز اسمت رو بهم نگفتی.";
+ if(/شغلم چیه|کارم چیه|شغل من چیه|کار من چی بود/.test(t))return getMemory("job")?"شغلت رو این‌طور یادمه: "+getMemory("job"):"هنوز شغلت رو نمی‌دونم.";
+ if(/به چه چیزهایی علاقه دارم|علاقه‌های من چیه|من به چی علاقه دارم/.test(t))return getMemory("علاقه‌ها")?"این‌ها رو ازت یاد گرفتم:\n"+getMemory("علاقه‌ها"):"هنوز علاقه‌هات رو بهم نگفتی.";
+ if(/از من چی میدونی|درباره من چی میدونی|چه چیزهایی از من میدونی/.test(t))return memoryContext()?"این اطلاعات رو ازت یاد گرفتم:\n"+memoryContext():"هنوز اطلاعات زیادی ازت ندارم.";
+ if(/اسمت چیه|تو کی هستی/.test(t))return"من AMIR BOT هستم؛ دوست و دستیار هوشمندت! 🤖";
+ if(/خواب|بخواب/.test(t)){sleeping=true;setFace("sleep");setPose(null);return"چشم... می‌رم استراحت کنم 🌙"}
+ if(/بیدار شو/.test(t)){sleeping=false;setFace("");playSound("wake");return"بیدارم! بگو ببینم چه خبره؟"}
+ if(/(?:چی یاد گرفتی|چه چیزهایی یاد گرفتی|دانسته‌هات چیه)/.test(t))return memoryContext()?"این‌ها رو یاد گرفتم:\n"+memoryContext():"هنوز چیزی در حافظه آموزشی ندارم.";
+ return null;
+}
+function localOfflineReply(t){
+ const local=localMemoryAction(t);if(local)return local;
+ const q=t.toLowerCase();
+ const found=memories.flatMap(m=>valuesOf(m).map(v=>({key:m.key,value:v}))).filter(x=>q.includes(x.value.toLowerCase())||x.value.toLowerCase().includes(q)||q.includes(x.key.toLowerCase()));
+ if(found.length)return"این موضوع رو از حافظه‌ام پیدا کردم:\n"+found.slice(0,3).map(x=>x.key+" : "+x.value).join("\n");
+ if(/^(سلام|سلام رفیق|درود|hi|hello)/i.test(t))return"سلام رفیق! خوش اومدی 😊 اینترنت ندارم، ولی حافظه و چیزهایی که بهم یاد دادی همراهمه.";
+ if(/خوبی|حالت چطوره/.test(t))return"من خوبم و آماده گفت‌وگو هستم! تو چطوری؟";
+ if(/ممنون|مرسی|دمت گرم/.test(t))return"قربونت رفیق! 😊";
+ if(/چه کارهایی بلدی|چیکار میتونی بکنی/.test(t))return"در حالت آفلاین می‌تونم دانسته‌های ذخیره‌شده رو پیدا کنم، چیزهای تازه ازت یاد بگیرم، به پرسش‌های مربوط به حافظه جواب بدم و بازی‌های محلی انجام بدم. برای اطلاعات عمومی تازه به مغز آنلاین نیاز دارم.";
+ return"الان آفلاینم و هنوز پاسخ این موضوع رو یاد نگرفتم. می‌تونی با فرمان «یاد بگیر: ...» بهم آموزش بدی؛ یا مغز آنلاین رو روشن کنی تا از هوش ابری کمک بگیرم.";
+}
+function gameAction(t){
+ if(!game)return null;
+ if(game.type==="guess"){const n=Number(t);if(!Number.isInteger(n)||n<1||n>20)return"یک عدد صحیح بین ۱ تا ۲۰ حدس بزن.";if(n===game.answer){game=null;score+=10;save();return"آفرین! درست حدس زدی! ده امتیاز گرفتی. امتیازت: "+score}return n<game.answer?"عدد من بزرگ‌تره!":"عدد من کوچک‌تره!"}
+ if(game.type==="rps"){const choices=["سنگ","کاغذ","قیچی"];if(!choices.includes(t.trim()))return"فقط سنگ، کاغذ یا قیچی بگو.";const bot=choices[Math.floor(Math.random()*3)];if(t.trim()===bot)return"من "+bot+" آوردم؛ مساوی شدیم!";const win=(t.trim()==="سنگ"&&bot==="قیچی")||(t.trim()==="کاغذ"&&bot==="سنگ")||(t.trim()==="قیچی"&&bot==="کاغذ");if(win){score+=5;game=null;save();return"من "+bot+" آوردم. تو بردی! پنج امتیاز گرفتی. امتیازت: "+score}game=null;return"من "+bot+" آوردم. این بار من بردم! دوباره بازی کنیم؟"}
+ if(game.type==="riddle"){const answer=game.answer;game=null;if(t.includes(answer)||answer.includes(t.trim())){score+=5;save();return"درست گفتی! پنج امتیاز گرفتی. امتیازت: "+score}return"جواب درست "+answer+" بود. دفعه بعد جبران می‌کنی!"}
+ if(game.type==="twenty"){
+  const yes=/^(بله|آره|اره|درسته|درست|yes|y)$/i.test(t.trim()),no=/^(نه|خیر|نیست|no|n)$/i.test(t.trim());
+  if(!yes&&!no){if(/انصراف|تمام|بیخیال/.test(t)){game=null;return"باشه، بازی رو متوقف کردم."}return"فقط «بله» یا «نه» جواب بده؛ یا بگو «انصراف»."}
+  const current=game.questions[game.index];game.answers.push({id:current.id,yes});
+  game.candidates=game.candidates.filter(o=>Boolean(o[current.id])===yes);game.index++;
+  if(game.candidates.length===1||game.index>=game.questions.length){
+   const guess=game.candidates[0];
+   if(guess){game.lastGuess=guess.name;game.phase="confirm";return"حدسم اینه: «"+guess.name+"»؛ درست گفتم؟ بله یا نه؟"}
+   game=null;return"با جواب‌هایی که دادی نتونستم گزینه‌ای پیدا کنم! احتمالاً چیزی که انتخاب کردی تو فهرست محدود من نیست. یک بار دیگه بازی کنیم؟"
+  }
+  if(game.index>=8&&game.candidates.length<=4){const g=game.candidates[0];game.lastGuess=g.name;game.phase="confirm";return"دارم به جواب نزدیک می‌شم... حدسم «"+g.name+"» هست. درست گفتم؟"}
+  return"سؤال "+(game.index+1)+": "+game.questions[game.index].q+" (بله یا نه؟)";
+ }
+ return null;
+}
+function startGame(){
+ const choice=prompt("بازی رو انتخاب کن:\n1 حدس عدد\n2 سنگ کاغذ قیچی\n3 معما\n4 بیست‌سؤالی (تو به چیزی فکر کن، من حدس می‌زنم)");
+ if(choice==="1"){game={type:"guess",answer:Math.floor(Math.random()*20)+1};say("یک عدد بین ۱ تا ۲۰ انتخاب کردم. حدس بزن!")}
+ else if(choice==="2"){game={type:"rps"};say("سنگ، کاغذ یا قیچی؟")}
+ else if(choice==="3"){const riddles=[["آن چیست که هرچه از آن برداری بزرگ‌تر می‌شود؟","گودال"],["آن چیست که دندان دارد ولی غذا نمی‌خورد؟","شانه"],["آن چیست که همیشه جلو می‌رود ولی پا ندارد؟","زمان"]];const r=riddles[Math.floor(Math.random()*riddles.length)];game={type:"riddle",answer:r[1]};say(r[0])}
+ else if(choice==="4"){game={type:"twenty",index:0,answers:[],candidates:twentyObjects.slice(),questions:twentyQuestions,phase:"ask"};say("عالی! به یک چیز واقعی و معمولی فکر کن؛ اسمش رو نگو. من با سؤال‌های بله/نه حدس می‌زنم.\nسؤال ۱: آیا چیزی که انتخاب کردی زنده است؟")}
+}
+const twentyQuestions=[
+ {id:"living",q:"آیا چیزی که انتخاب کردی زنده است؟"},
+ {id:"animal",q:"آیا حیوان است؟"},
+ {id:"human",q:"آیا انسان است؟"},
+ {id:"plant",q:"آیا گیاه است؟"},
+ {id:"food",q:"آیا خوراکی یا نوشیدنی است؟"},
+ {id:"electronic",q:"آیا وسیله الکترونیکی است؟"},
+ {id:"vehicle",q:"آیا وسیله نقلیه است؟"},
+ {id:"home",q:"آیا معمولاً در خانه پیدا می‌شود؟"},
+ {id:"wearable",q:"آیا پوشیدنی است؟"},
+ {id:"water",q:"آیا با آب ارتباط مستقیم دارد؟"},
+ {id:"big",q:"آیا معمولاً از یک انسان بزرگ‌تر است؟"},
+ {id:"small",q:"آیا می‌توان آن را با یک دست برداشت؟"},
+ {id:"metal",q:"آیا بیشتر از فلز ساخته شده؟"},
+ {id:"wood",q:"آیا بیشتر از چوب ساخته شده؟"},
+ {id:"round",q:"آیا شکل گرد یا کروی دارد؟"},
+ {id:"moves",q:"آیا خودش حرکت می‌کند؟"},
+ {id:"screen",q:"آیا صفحه‌نمایش دارد؟"},
+ {id:"kitchen",q:"آیا معمولاً در آشپزخانه استفاده می‌شود؟"},
+ {id:"outside",q:"آیا بیشتر در فضای بیرون استفاده می‌شود؟"},
+ {id:"natural",q:"آیا یک چیز طبیعی است، نه ساخته دست انسان؟"}
+];
+const twentyObjects=[
+ {name:"گربه",living:1,animal:1,human:0,plant:0,food:0,electronic:0,vehicle:0,home:1,wearable:0,water:0,big:0,small:1,metal:0,wood:0,round:0,moves:1,screen:0,kitchen:0,outside:0,natural:1},
+ {name:"سگ",living:1,animal:1,human:0,plant:0,food:0,electronic:0,vehicle:0,home:1,wearable:0,water:0,big:0,small:0,metal:0,wood:0,round:0,moves:1,screen:0,kitchen:0,outside:1,natural:1},
+ {name:"پرنده",living:1,animal:1,human:0,plant:0,food:0,electronic:0,vehicle:0,home:0,wearable:0,water:0,big:0,small:1,metal:0,wood:0,round:0,moves:1,screen:0,kitchen:0,outside:1,natural:1},
+ {name:"ماهی",living:1,animal:1,human:0,plant:0,food:0,electronic:0,vehicle:0,home:1,wearable:0,water:1,big:0,small:1,metal:0,wood:0,round:0,moves:1,screen:0,kitchen:0,outside:0,natural:1},
+ {name:"درخت",living:1,animal:0,human:0,plant:1,food:0,electronic:0,vehicle:0,home:0,wearable:0,water:0,big:1,small:0,metal:0,wood:1,round:0,moves:0,screen:0,kitchen:0,outside:1,natural:1},
+ {name:"گل",living:1,animal:0,human:0,plant:1,food:0,electronic:0,vehicle:0,home:1,wearable:0,water:0,big:0,small:1,metal:0,wood:0,round:0,moves:0,screen:0,kitchen:0,outside:1,natural:1},
+ {name:"انسان",living:1,animal:0,human:1,plant:0,food:0,electronic:0,vehicle:0,home:1,wearable:0,water:0,big:0,small:0,metal:0,wood:0,round:0,moves:1,screen:0,kitchen:0,outside:0,natural:1},
+ {name:"سیب",living:0,animal:0,human:0,plant:0,food:1,electronic:0,vehicle:0,home:1,wearable:0,water:0,big:0,small:1,metal:0,wood:0,round:1,moves:0,screen:0,kitchen:1,outside:0,natural:1},
+ {name:"نان",living:0,animal:0,human:0,plant:0,food:1,electronic:0,vehicle:0,home:1,wearable:0,water:0,big:0,small:1,metal:0,wood:0,round:0,moves:0,screen:0,kitchen:1,outside:0,natural:0},
+ {name:"پیتزا",living:0,animal:0,human:0,plant:0,food:1,electronic:0,vehicle:0,home:1,wearable:0,water:0,big:0,small:1,metal:0,wood:0,round:1,moves:0,screen:0,kitchen:1,outside:0,natural:0},
+ {name:"قهوه",living:0,animal:0,human:0,plant:0,food:1,electronic:0,vehicle:0,home:1,wearable:0,water:1,big:0,small:1,metal:0,wood:0,round:0,moves:0,screen:0,kitchen:1,outside:0,natural:0},
+ {name:"موبایل",living:0,animal:0,human:0,plant:0,food:0,electronic:1,vehicle:0,home:1,wearable:0,water:0,big:0,small:1,metal:1,wood:0,round:0,moves:0,screen:1,kitchen:0,outside:0,natural:0},
+ {name:"تلویزیون",living:0,animal:0,human:0,plant:0,food:0,electronic:1,vehicle:0,home:1,wearable:0,water:0,big:0,small:0,metal:1,wood:0,round:0,moves:0,screen:1,kitchen:0,outside:0,natural:0},
+ {name:"لپ‌تاپ",living:0,animal:0,human:0,plant:0,food:0,electronic:1,vehicle:0,home:1,wearable:0,water:0,big:0,small:1,metal:1,wood:0,round:0,moves:0,screen:1,kitchen:0,outside:0,natural:0},
+ {name:"یخچال",living:0,animal:0,human:0,plant:0,food:0,electronic:1,vehicle:0,home:1,wearable:0,water:0,big:1,small:0,metal:1,wood:0,round:0,moves:0,screen:0,kitchen:1,outside:0,natural:0},
+ {name:"ماشین",living:0,animal:0,human:0,plant:0,food:0,electronic:0,vehicle:1,home:0,wearable:0,water:0,big:1,small:0,metal:1,wood:0,round:0,moves:1,screen:0,kitchen:0,outside:1,natural:0},
+ {name:"دوچرخه",living:0,animal:0,human:0,plant:0,food:0,electronic:0,vehicle:1,home:0,wearable:0,water:0,big:0,small:0,metal:1,wood:0,round:0,moves:1,screen:0,kitchen:0,outside:1,natural:0},
+ {name:"ساعت",living:0,animal:0,human:0,plant:0,food:0,electronic:1,vehicle:0,home:1,wearable:1,water:0,big:0,small:1,metal:1,wood:0,round:1,moves:0,screen:1,kitchen:0,outside:0,natural:0},
+ {name:"کفش",living:0,animal:0,human:0,plant:0,food:0,electronic:0,vehicle:0,home:1,wearable:1,water:0,big:0,small:1,metal:0,wood:0,round:0,moves:0,screen:0,kitchen:0,outside:1,natural:0},
+ {name:"پیراهن",living:0,animal:0,human:0,plant:0,food:0,electronic:0,vehicle:0,home:1,wearable:1,water:0,big:0,small:1,metal:0,wood:0,round:0,moves:0,screen:0,kitchen:0,outside:0,natural:0},
+ {name:"توپ",living:0,animal:0,human:0,plant:0,food:0,electronic:0,vehicle:0,home:1,wearable:0,water:0,big:0,small:1,metal:0,wood:0,round:1,moves:0,screen:0,kitchen:0,outside:1,natural:0},
+ {name:"کلید",living:0,animal:0,human:0,plant:0,food:0,electronic:0,vehicle:0,home:1,wearable:0,water:0,big:0,small:1,metal:1,wood:0,round:0,moves:0,screen:0,kitchen:0,outside:0,natural:0},
+ {name:"کتاب",living:0,animal:0,human:0,plant:0,food:0,electronic:0,vehicle:0,home:1,wearable:0,water:0,big:0,small:1,metal:0,wood:0,round:0,moves:0,screen:0,kitchen:0,outside:0,natural:0},
+ {name:"لیوان",living:0,animal:0,human:0,plant:0,food:0,electronic:0,vehicle:0,home:1,wearable:0,water:0,big:0,small:1,metal:0,wood:0,round:1,moves:0,screen:0,kitchen:1,outside:0,natural:0},
+ {name:"قاشق",living:0,animal:0,human:0,plant:0,food:0,electronic:0,vehicle:0,home:1,wearable:0,water:0,big:0,small:1,metal:1,wood:0,round:0,moves:0,screen:0,kitchen:1,outside:0,natural:0},
+ {name:"در",living:0,animal:0,human:0,plant:0,food:0,electronic:0,vehicle:0,home:1,wearable:0,water:0,big:1,small:0,metal:0,wood:1,round:0,moves:0,screen:0,kitchen:0,outside:0,natural:0},
+ {name:"پنجره",living:0,animal:0,human:0,plant:0,food:0,electronic:0,vehicle:0,home:1,wearable:0,water:0,big:1,small:0,metal:0,wood:0,round:0,moves:0,screen:0,kitchen:0,outside:0,natural:0},
+ {name:"باران",living:0,animal:0,human:0,plant:0,food:0,electronic:0,vehicle:0,home:0,wearable:0,water:1,big:0,small:0,metal:0,wood:0,round:0,moves:1,screen:0,kitchen:0,outside:1,natural:1},
+ {name:"خورشید",living:0,animal:0,human:0,plant:0,food:0,electronic:0,vehicle:0,home:0,wearable:0,water:0,big:1,small:0,metal:0,wood:0,round:1,moves:0,screen:0,kitchen:0,outside:1,natural:1},
+ {name:"ماه",living:0,animal:0,human:0,plant:0,food:0,electronic:0,vehicle:0,home:0,wearable:0,water:0,big:1,small:0,metal:0,wood:0,round:1,moves:0,screen:0,kitchen:0,outside:1,natural:1},
+ {name:"کوه",living:0,animal:0,human:0,plant:0,food:0,electronic:0,vehicle:0,home:0,wearable:0,water:0,big:1,small:0,metal:0,wood:0,round:0,moves:0,screen:0,kitchen:0,outside:1,natural:1}
+];
+function toggleMode(){modeIndex=(modeIndex+1)%modes.length;$("status").textContent="شخصیت فعلی: "+modes[modeIndex];say("حالت "+modes[modeIndex]+" فعال شد. لحنم رو با این شخصیت هماهنگ می‌کنم.")}
+function toggleSleep(){sleeping=!sleeping;if(sleeping){stopBodyActions();setFace("sleep");setPose(null);say("چشم... می‌رم استراحت کنم 🌙")}else{setFace("");playSound("wake");say("بیدار شدم! آماده‌ام 🤖");scheduleIdle()}}
+function togglePanel(){$("memoryPanel").classList.toggle("show");renderMemories()}
+function renderMemories(){
+ const box=$("memoryList");box.innerHTML="";
+ if(!memories.length){box.textContent="هنوز دانسته‌ای ندارم.";return}
+ memories.forEach((m,index)=>{
+  const div=document.createElement("div");div.className="memory-item";const title=document.createElement("strong");title.textContent=m.key+" : ";
+  const content=document.createElement("span");content.textContent=valuesOf(m).join("، ");
+  const edit=document.createElement("button");edit.textContent="ویرایش";edit.onclick=()=>{const v=prompt("مقدار جدید را وارد کن:",valuesOf(m).join("، "));if(v!==null){m.values=[v.trim()].filter(Boolean);delete m.value;save();renderMemories()}};
+  const del=document.createElement("button");del.textContent="حذف";del.onclick=()=>{if(confirm("این دانسته حذف شود؟")){memories.splice(index,1);save();renderMemories()}};
+  div.append(title,content,document.createElement("br"),edit,del);box.appendChild(div);
+ });
+}
+function manualMemory(){const key=$("memKey").value.trim(),value=$("memValue").value.trim();if(!key||!value){alert("هر دو قسمت را پر کن.");return}addMemory(key,value);$("memKey").value="";$("memValue").value="";renderMemories();say("این دانسته رو ذخیره کردم ❤️")}
+function clearMemory(){if(confirm("تمام دانسته‌های شخصی پاک شوند؟ آرشیو چت باقی می‌ماند.")){memories=[];save();renderMemories();say("حافظه شخصی‌ام پاک شد.")}}
+function exportMemory(){
+ const data={version:9,memories,archive,session,history:archive,score,onlineEnabled,autoEnabled,soundEnabled,exportedAt:new Date().toISOString()};
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="amirbot-9-backup.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);$("status").textContent="فایل پشتیبان آماده شد";
+}
+$("file").addEventListener("change",async e=>{
+ const file=e.target.files[0];if(!file)return;
+ try{const data=JSON.parse(await file.text()),imported=Array.isArray(data)?data:data.memories;if(!Array.isArray(imported))throw new Error("invalid");
+ if(!confirm("اطلاعات فایل به حافظه فعلی اضافه شود؟"))return;
+ imported.forEach(m=>{if(!m||typeof m.key!=="string")return;valuesOf(m).forEach(v=>addMemory(m.key,v))});
+ const importedArchive=data.archive||data.history;if(!Array.isArray(data)&&Array.isArray(importedArchive))archive=importedArchive.slice(-1000);
+ if(!Array.isArray(data)&&Array.isArray(data.session))session=data.session.slice(-100);else if(Array.isArray(importedArchive))session=archive.slice(-60);
+ if(!Array.isArray(data)&&Number.isFinite(data.score))score=data.score;save();renderHistory();renderMemories();say("پشتیبان با موفقیت بازیابی شد ❤️");
+ }catch(err){alert("فایل پشتیبان معتبر نیست.")}e.target.value="";
+});
+function buildContext(){return"دستور رفتاری: "+BOT_STYLE+modes[modeIndex]+"\nاطلاعات حافظه شخصی:\n"+memoryContext()+"\n\nبخشی از آرشیو گفت‌وگوهای قبلی:\n"+archiveContext()+"\n\nامتیاز بازی کاربر: "+score}
+function similarToRecent(reply){
+ const clean=s=>String(s).toLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim();
+ const a=clean(reply);if(!a)return false;
+ return archive.filter(x=>x.role==="assistant").slice(-5).some(x=>{const b=clean(x.content);return a===b||(Math.min(a.length,b.length)>35&&(a.includes(b)||b.includes(a)))});
+}
+async function askAI(message){
+ const recent=archive.filter(x=>x.role==="assistant").slice(-4).map(x=>x.content).join("\n---\n");
+ const enriched=BOT_STYLE+modes[modeIndex]+". پاسخ قبلی خودت را تکرار نکن. پاسخ‌های اخیر که باید از تکرارشان دوری کنی:\n"+recent+"\n\nپیام کاربر: "+message;
+ const response=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:enriched,history:archive.slice(-12),memories:buildContext()})});
+ const data=await response.json();if(!response.ok||!data.reply)throw new Error(data.error||"پاسخ معتبری دریافت نشد.");
+ let reply=String(data.reply).trim();
+ if(similarToRecent(reply)){
+  const retry=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:"این پاسخ بیش از حد شبیه پاسخ‌های قبلی است. یک پاسخ کاملاً متفاوت، مشخص و مرتبط با پیام کاربر بنویس. از عبارت‌های کلیشه‌ای پرهیز کن.\nپیام کاربر: "+message+"\nپاسخ‌های تکراری قبلی:\n"+recent,history:archive.slice(-8),memories:buildContext()})});
+  const d=await retry.json();if(retry.ok&&d.reply&&!similarToRecent(d.reply))reply=String(d.reply).trim();
+ }
+ return reply;
+}
+async function send(){
+ if(busy)return;unlockAudio();const input=$("message"),t=input.value.trim();if(!t)return;
+ lastInteraction=Date.now();input.value="";userSay(t);
+ if(sleeping){say("الان خوابم... اول بیدارم کن 🌙");return}
+ if(game&&game.type==="twenty"&&game.phase==="confirm"){
+  const yes=/^(بله|آره|اره|درسته|درست|yes|y)$/i.test(t.trim());
+  const no=/^(نه|خیر|نیست|no|n)$/i.test(t.trim());
+  if(yes){const name=game.lastGuess;game=null;score+=10;save();say("آخ جون! درست حدس زدم: "+name+" 😎 ده امتیاز گرفتم؟ نه، تو هم ده امتیاز گرفتی! امتیازت: "+score);return}
+  if(no){game=null;say("این بار نتونستم درست حدس بزنم! اگر دوست داری دوباره بازی کنیم.");return}
+  say("درست حدس زدم؟ فقط بله یا نه بگو.");return;
+ }
+ const gameReply=gameAction(t);if(gameReply){say(gameReply);return}
+ const local=localMemoryAction(t);if(local){say(local);return}
+ const candidate=detectLearning(t);
+ if(candidate){say("این نکته رو از حرفت متوجه شدم.");offerLearning(candidate)}
+ if(!onlineEnabled){
+  if(!candidate){say(localOfflineReply(t))}
+  else say("اگر اجازه بدی این نکته رو در حافظه دائمی ذخیره می‌کنم. در حالت آفلاین هم می‌تونم از دانسته‌های ذخیره‌شده استفاده کنم.");
+  return;
+ }
+ busy=true;$("sendBtn").disabled=true;$("status").textContent="AMIR BOT داره فکر می‌کنه...";setFace("thinking");setPose("thinking",10000);playSound("thinking");
+ try{const reply=await askAI(t);say(reply);$("status").textContent="متصل به هوش مصنوعی · "+modes[modeIndex]}
+ catch(err){setFace("angry");setPose("angry",1800);playSound("error");say("الان نتونستم به مغز آنلاین وصل بشم. می‌تونی حالت آفلاین رو روشن کنی و از حافظه‌ام استفاده کنی. جزئیات: "+String(err.message).slice(0,140));$("status").textContent="ارتباط با AI ناموفق بود"}
+ finally{busy=false;$("sendBtn").disabled=false;if(!sleeping)setTimeout(restoreFace,1800);lastInteraction=Date.now()}
+}
+$("message").addEventListener("keydown",e=>{if(e.key==="Enter")send()});
+function toggleOnline(){
+ onlineEnabled=!onlineEnabled;localStorage.setItem("amirbot_online",onlineEnabled?"on":"off");
+ $("onlineBtn").textContent=onlineEnabled?"🌐 مغز آنلاین: روشن":"📴 مغز آنلاین: خاموش";
+ $("status").textContent=onlineEnabled?"مغز آنلاین فعال شد؛ پاسخ‌ها از سرور دریافت می‌شوند.":"حالت آفلاین فعال شد؛ از حافظه و قابلیت‌های محلی استفاده می‌کنم.";
+ if(!onlineEnabled)game=null;
+}
+function listen(){
+ unlockAudio();const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){$("status").textContent="مرورگر از تشخیص گفتار پشتیبانی نمی‌کند.";return}
+ const r=new SR();r.lang="fa-IR";r.interimResults=false;r.onstart=()=>{lastInteraction=Date.now();$("status").textContent="دارم گوش می‌دم...";setFace("thinking");setPose("thinking",5000);playSound("thinking")};
+ r.onresult=e=>{$("message").value=e.results[0][0].transcript;send()};r.onerror=e=>{$("status").textContent="خطای میکروفون: "+e.error;restoreFace()};r.onend=()=>{if(!sleeping){$("status").textContent="آماده گفت‌وگو";restoreFace()}};
+ try{r.start()}catch(e){$("status").textContent="میکروفون در حال استفاده است یا اجازه دسترسی ندارد."}
+}
+function toggleAuto(){autoEnabled=!autoEnabled;localStorage.setItem("amirbot_auto",autoEnabled?"on":"off");$("autoBtn").textContent=autoEnabled?"🤖 حالت خودکار: روشن":"🤖 حالت خودکار: خاموش";$("status").textContent=autoEnabled?"حالت خودکار فعال شد":"حالت خودکار متوقف شد";if(autoEnabled)scheduleAuto();else clearTimeout(autoTimer)}
+function scheduleAuto(){
+ clearTimeout(autoTimer);if(!autoEnabled)return;
+ autoTimer=setTimeout(async()=>{if(!autoEnabled){scheduleAuto();return}
+ const visible=document.visibilityState==="visible",idle=Date.now()-lastInteraction>150000,enoughTime=Date.now()-lastAuto>360000,hasConversation=archive.some(m=>m.role==="user");
+ if(onlineEnabled&&visible&&idle&&enoughTime&&!busy&&!sleeping&&hasConversation)await autonomousThought();scheduleAuto();
+ },60000);
+}
+async function autonomousThought(){
+ if(busy||sleeping||!autoEnabled||!onlineEnabled)return;busy=true;lastAuto=Date.now();$("status").textContent="دارم به گفت‌وگوهای قبلی فکر می‌کنم...";setFace("thinking");setPose("thinking",10000);playSound("thinking");
+ try{const prompt="با توجه به مکالمات و حافظه‌ات یک پیام کوتاه و طبیعی برای ادامه گفت‌وگو بنویس. موضوع قبلی را پیگیری کن یا سؤال مرتبطی بپرس. از تکرار پیام‌های قبلی پرهیز کن و وانمود نکن در پس‌زمینه کاری انجام داده‌ای. فقط یک پیام فارسی.";const reply=await askAI(prompt);if(reply&&autoEnabled){say(reply);$("status").textContent="یک ایده به ذهنم رسید!";lastInteraction=Date.now()}}
+ catch(e){$("status").textContent="حالت خودکار فعلاً نتوانست ارتباط بگیرد"}finally{busy=false;restoreFace()}
+}
+loadData();
+$("status").textContent="AMIR BOT 9.0 آماده است 🤖";
+$("soundBtn").textContent=soundEnabled?"🔊 افکت صوتی: روشن":"🔇 افکت صوتی: خاموش";$("soundBtn").classList.toggle("sound-on",soundEnabled);
+$("onlineBtn").textContent=onlineEnabled?"🌐 مغز آنلاین: روشن":"📴 مغز آنلاین: خاموش";
+$("autoBtn").textContent=autoEnabled?"🤖 حالت خودکار: روشن":"🤖 حالت خودکار: خاموش";
+scheduleIdle();scheduleAuto();
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){lastInteraction=Date.now();scheduleIdle();scheduleAuto()}});
+document.addEventListener("pointerdown",unlockAudio,{once:true});
+</script>
+</body>
+</html>
