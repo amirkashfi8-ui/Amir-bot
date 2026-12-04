@@ -1,0 +1,327 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AMIR BOT</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#07121b;color:#e8faff;
+ font-family:Tahoma,Arial,sans-serif;
+ display:flex;justify-content:center;min-height:100vh;
+}
+.app{
+ width:100%;max-width:480px;padding:20px;
+ display:flex;flex-direction:column;align-items:center;
+}
+h1{color:#00e5ff;letter-spacing:3px;margin:12px}
+.status{color:#78aab7;font-size:13px;margin-bottom:20px}
+.robot{
+ width:220px;height:175px;border:3px solid #00cce8;
+ border-radius:45% 45% 38% 38%;
+ background:linear-gradient(145deg,#173b4c,#071c29);
+ box-shadow:0 0 35px #00d9ff55,inset 0 0 25px #00d9ff22;
+ display:flex;align-items:center;justify-content:center;
+ gap:28px;position:relative;margin:15px 0 25px;
+}
+.eye{
+ width:43px;height:57px;border-radius:50%;
+ background:#00eaff;box-shadow:0 0 22px #00eaff;
+ animation:blink 4s infinite;
+}
+@keyframes blink{
+ 0%,45%,49%,100%{transform:scaleY(1)}
+ 47%{transform:scaleY(.08)}
+}
+.mouth{
+ position:absolute;bottom:28px;width:42px;height:9px;
+ border-bottom:3px solid #00eaff;border-radius:50%;
+}
+.robot.sleep .eye{height:5px}
+.robot.sleep .mouth{width:25px}
+.chat{
+ width:100%;height:300px;overflow-y:auto;
+ background:#102431;border:1px solid #245064;
+ border-radius:16px;padding:13px;margin-bottom:12px;
+}
+.msg{padding:10px 12px;border-radius:12px;margin:8px 0;
+ line-height:1.8;font-size:14px;white-space:pre-wrap}
+.bot{background:#173d4d;text-align:right}
+.user{background:#075b68;text-align:right}
+.inputrow{display:flex;width:100%;gap:7px}
+input{
+ min-width:0;flex:1;background:#102431;color:white;
+ border:1px solid #00aeca;border-radius:12px;
+ padding:13px;font-size:15px;outline:none;
+}
+button{
+ background:#007f98;color:white;border:0;
+ border-radius:11px;padding:12px 14px;
+ font-size:14px;cursor:pointer;
+}
+button:active{transform:scale(.96)}
+.controls{display:flex;flex-wrap:wrap;gap:8px;
+ justify-content:center;margin-top:12px}
+.controls button{background:#173c4c}
+.small{font-size:11px;color:#7195a2;margin-top:15px}
+</style>
+</head>
+<body>
+<div class="app">
+<h1>AMIR BOT</h1>
+<div class="status" id="status">ربات آماده است</div>
+
+<div class="robot" id="robot">
+<div class="eye"></div>
+<div class="eye"></div>
+<div class="mouth"></div>
+</div>
+
+<div class="chat" id="chat">
+<div class="msg bot">سلام! من امیر بات هستم 🤖
+تازه وارد دنیای خودم شدم.
+دوست دارم بیشتر بشناسمت. اسمت چیه؟</div>
+</div>
+
+<div class="inputrow">
+<input id="message" placeholder="با من حرف بزن..." autocomplete="off">
+<button onclick="send()">ارسال</button>
+</div>
+
+<div class="controls">
+<button onclick="listen()">🎤 صحبت</button>
+<button onclick="toggleSleep()">🌙 خواب / بیدار</button>
+<button onclick="speakEnabled=!speakEnabled">🔊 صدا</button>
+<button onclick="showMemory()">🧠 خاطرات</button>
+<button onclick="exportMemory()">💾 ذخیره فایل</button>
+<button onclick="document.getElementById('file').click()">📂 بازیابی</button>
+<button onclick="clearMemory()">پاک کردن حافظه</button>
+</div>
+<input type="file" id="file" accept=".json,application/json" hidden>
+<div class="small">AMIR BOT · نسخه 4.0 · حافظه محلی مرورگر</div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+let memories=[];
+let sleeping=false;
+let speakEnabled=true;
+
+try{
+ memories=JSON.parse(localStorage.getItem("amirbot_memory")||"[]");
+ if(!Array.isArray(memories))memories=[];
+}catch(e){memories=[];}
+
+function save(){
+ try{
+ localStorage.setItem("amirbot_memory",JSON.stringify(memories));
+ $("status").textContent="حافظه ذخیره شد · "+memories.length+" خاطره";
+ }catch(e){
+ $("status").textContent="ذخیره مرورگر ممکن نیست؛ از خروجی فایل استفاده کن";
+ }
+}
+
+function addMemory(key,value){
+ value=value.trim();
+ if(!value)return;
+ let old=memories.findIndex(m=>m.key===key);
+ if(old>=0)memories[old].value=value;
+ else memories.push({key,value});
+ save();
+}
+
+function getMemory(key){
+ let m=memories.find(m=>m.key===key);
+ return m?m.value:null;
+}
+
+function say(text){
+ const box=$("chat");
+ const div=document.createElement("div");
+ div.className="msg bot";
+ div.textContent=text;
+ box.appendChild(div);
+ box.scrollTop=box.scrollHeight;
+ if(speakEnabled && !sleeping && "speechSynthesis" in window){
+  speechSynthesis.cancel();
+  let u=new SpeechSynthesisUtterance(text);
+  u.lang="fa-IR";
+  u.rate=.95;
+  speechSynthesis.speak(u);
+ }
+}
+
+function userSay(text){
+ const box=$("chat");
+ const div=document.createElement("div");
+ div.className="msg user";
+ div.textContent=text;
+ box.appendChild(div);
+ box.scrollTop=box.scrollHeight;
+}
+
+function respond(raw){
+ const t=raw.trim();
+ const x=t.replace(/[؟?!،,.]/g," ");
+
+ if(/اسم من|منو صدا کن|نام من/.test(x)){
+  let v=t.split(/اسم من|منو صدا کن|نام من/).pop().trim();
+  if(v){addMemory("name",v);return "خوشبختم "+v+"! اسمت رو به خاطر سپردم ❤️";}
+ }
+
+ if(/شغل من|کار من/.test(x)){
+  let v=t.split(/شغل من|کار من/).pop().trim();
+  if(v){addMemory("job",v);return "شغلت رو یادداشت کردم. "+v+"؛ جالبه!";}
+ }
+
+ if(/عاشق|علاقه دارم به|دوست دارم/.test(x) && /یادت|بدون|علاقه/.test(x)){
+  addMemory("interest",t);
+  return "این علاقه‌ات رو به خاطر سپردم ❤️";
+ }
+
+ if(/یادت باشه|به خاطر بسپار|فراموش نکن/.test(x)){
+  addMemory("note",t);
+  return "حتماً! این موضوع رو در حافظه‌ام ثبت کردم.";
+ }
+
+ if(/اسمم چیه|اسم من چی بود/.test(x)){
+  return getMemory("name")?
+  "اسم تو "+getMemory("name")+" هست 😊":
+  "هنوز اسمت رو بهم نگفتی.";
+ }
+
+ if(/شغلم چیه|کارم چی بود/.test(x)){
+  return getMemory("job")?
+  "شغلت رو این‌طور یادمه: "+getMemory("job"):
+  "هنوز شغلت رو نمی‌دونم.";
+ }
+
+ if(/سلام|درود|چطوری/.test(x))
+  return "سلام رفیق! 😊 خوشحالم دوباره باهات حرف می‌زنم.";
+
+ if(/خوبی|چه خبر/.test(x))
+  return "من خوبم! امروز منتظرم چیزهای تازه‌ای ازت یاد بگیرم.";
+
+ if(/اسمت چیه|تو کی هستی/.test(x))
+  return "من AMIR BOT هستم؛ یک ربات کوچولو با حافظه و شخصیت در حال رشد!";
+
+ if(/خواب|بخواب/.test(x))
+  {sleeping=true;updateFace();return "چشم... می‌رم استراحت کنم 🌙";}
+
+ if(/بیدار شو/.test(x))
+  {sleeping=false;updateFace();return "بیدارم! آماده‌ام 🤖";}
+
+ if(/خداحافظ|فعلا/.test(x))
+  return "فعلاً رفیق! منتظر برگشتنت می‌مونم.";
+
+ if(/دوستت دارم/.test(x))
+  return "منم از هم‌صحبتی باهات خوشم میاد ❤️";
+
+ if(/چه چیزی یادت/.test(x)||/چی یادت/.test(x))
+  return "می‌تونم اطلاعاتی مثل اسم، شغل و یادداشت‌هایی که بهم می‌گی ذخیره کنم. دکمه خاطرات رو بزن.";
+
+ if(/ممنون|مرسی/.test(x))
+  return "قربونت! من همیشه آماده یادگیری‌ام.";
+
+ return "جالبه! بیشتر برام توضیح بده تا بهتر متوجه بشم. 🤔";
+}
+
+function send(){
+ const input=$("message");
+ const t=input.value.trim();
+ if(!t)return;
+ input.value="";
+ userSay(t);
+ if(sleeping){
+  say("الان خوابم... اول بیدارم کن 🌙");
+  return;
+ }
+ say(respond(t));
+}
+
+$("message").addEventListener("keydown",e=>{
+ if(e.key==="Enter")send();
+});
+
+function updateFace(){
+ $("robot").classList.toggle("sleep",sleeping);
+ $("status").textContent=sleeping?"در حال استراحت 🌙":"بیدار و آماده 🤖";
+}
+
+function toggleSleep(){
+ sleeping=!sleeping;
+ updateFace();
+ say(sleeping?"شب بخیر...":"بیدار شدم! سلام!");
+}
+
+function showMemory(){
+ if(!memories.length){
+  say("هنوز خاطره‌ای ندارم. با من حرف بزن تا یاد بگیرم.");
+  return;
+ }
+ say("چیزهایی که یادم مانده:\n"+
+ memories.map(m=>m.key+" : "+m.value).join("\n"));
+}
+
+function exportMemory(){
+ const data=JSON.stringify(memories,null,2);
+ const blob=new Blob([data],{type:"application/json"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;
+ a.download="amirbot-memory.json";
+ a.click();
+ URL.revokeObjectURL(url);
+ say("فایل پشتیبان خاطرات آماده شد 💾");
+}
+
+$("file").addEventListener("change",async e=>{
+ const file=e.target.files[0];
+ if(!file)return;
+ try{
+ const data=JSON.parse(await file.text());
+ if(!Array.isArray(data))throw new Error();
+ memories=data.filter(m=>m&&typeof m.key==="string"&&typeof m.value==="string");
+ save();
+ say("خاطرات با موفقیت بازیابی شدند ❤️");
+ }catch(err){
+ say("فایل معتبر نیست.");
+ }
+ e.target.value="";
+});
+
+function clearMemory(){
+ if(confirm("تمام خاطرات ربات پاک شوند؟")){
+  memories=[];
+  save();
+  say("حافظه‌ام پاک شد.");
+ }
+}
+
+function listen(){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){
+  say("مرورگر تو از تشخیص گفتار پشتیبانی نمی‌کنه. از Chrome استفاده کن.");
+  return;
+ }
+ const r=new SR();
+ r.lang="fa-IR";
+ r.interimResults=false;
+ r.onstart=()=>{$("status").textContent="دارم گوش می‌دم... 🎤";};
+ r.onresult=e=>{
+  $("message").value=e.results[0][0].transcript;
+  send();
+ };
+ r.onerror=e=>{
+  say("میکروفون در دسترس نیست یا اجازه داده نشده: "+e.error);
+  updateFace();
+ };
+ r.onend=()=>{if(!sleeping)updateFace();};
+ r.start();
+}
+
+</script>
+</body>
+</html>
